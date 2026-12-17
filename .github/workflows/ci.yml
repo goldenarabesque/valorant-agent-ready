@@ -1,0 +1,39 @@
+name: CI
+
+# À chaque envoi sur main : tests, puis construction de l'exe et de l'installateur
+# (téléchargeables 7 jours dans l'onglet Actions, pour tester avant une release).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  construire:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Dépendances
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt "pyinstaller>=6.6"
+      - name: Tests
+        run: python -m pytest -q
+      - name: Construction
+        shell: pwsh
+        run: .github/workflows/construire.ps1 -Version "0.0.0-ci.${{ github.run_number }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VALORANT-Agent-Ready-test
+          path: |
+            dist/VALORANT-Agent-Ready-Setup.exe
+            dist/VALORANT-Agent-Ready-Portable.zip
+          retention-days: 7

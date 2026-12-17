@@ -1,0 +1,63 @@
+{
+  "_aide": [
+    "Mots-clés recherchés par la lecture locale de l'écran (OCR).",
+    "zone = [gauche, haut, droite, bas] en fraction de la fenêtre VALORANT (0 à 1).",
+    "hauteur_min = hauteur minimale du texte, en fraction de la hauteur de la fenêtre.",
+    "Une expression peut être une chaîne, ou {\"texte\": \"...\", \"poids\": 0.7} pour un indice plus faible.",
+    "Accents, majuscules et ponctuation sont ignorés. Pour personnaliser : Outils avancés > Modifier les mots-clés."
+  ],
+  "regles": {
+    "match_trouve": [
+      {
+        "zone": [0.10, 0.20, 0.90, 0.75],
+        "hauteur_min": 0.025,
+        "poids": 1.0,
+        "expressions": [
+          "MATCH FOUND", "PARTIE TROUVÉE", "MATCH TROUVÉ", "PARTIDA ENCONTRADA",
+          "MATCH GEFUNDEN", "MAÇ BULUNDU", "PARTITA TROVATA", "MECZ ZNALEZIONY"
+        ]
+      }
+    ],
+    "selection": [
+      {
+        "zone": [0.22, 0.45, 0.78, 0.98],
+        "hauteur_min": 0.018,
+        "poids": 1.0,
+        "expressions": [
+          "LOCK IN", "VERROUILLER", "FIJAR", "FESTLEGEN", "KİLİTLE", "BLOCCA", "ZABLOKUJ",
+          {"texte": "BLOQUEAR", "poids": 0.85},
+          {"texte": "CONFIRMER", "poids": 0.6},
+          {"texte": "CONFIRMAR", "poids": 0.6}
+        ]
+      },
+      {
+        "zone": [0.0, 0.0, 1.0, 0.40],
+        "hauteur_min": 0.012,
+        "poids": 0.85,
+        "expressions": [
+          "SELECT YOUR AGENT", "CHOOSE YOUR AGENT", "AGENT SELECT",
+          "CHOISIS TON AGENT", "CHOISISSEZ VOTRE AGENT", "SÉLECTION DE L'AGENT",
+          "SELECCIONA TU AGENTE", "ELIGE A TU AGENTE", "WÄHLE DEINEN AGENTEN", "AJANINI SEÇ"
+        ]
+      }
+    ],
+    "file_attente": [
+      {
+        "zone": [0.15, 0.0, 0.85, 0.30],
+        "hauteur_min": 0.008,
+        "poids": 1.0,
+        "expressions": [
+          "IN QUEUE", "EN FILE D'ATTENTE", "FILE D'ATTENTE", "RECHERCHE DE PARTIE",
+          "EN COLA", "IN DER WARTESCHLANGE", "SIRADA", "IN CODA"
+        ]
+      }
+    ]
+  },
+  "noms_agents": {
+    "_aide": "Plusieurs noms d'agents lisibles à l'écran = indice faible de sélection (seul, il ne suffit jamais à confirmer).",
+    "seuil_faible": 2,
+    "score_faible": 0.30,
+    "seuil_fort": 4,
+    "score_fort": 0.50
+  }
+}

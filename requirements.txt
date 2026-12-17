@@ -1,0 +1,9 @@
+# Interface Windows (Qt 6, version allégée)
+PySide6-Essentials>=6.6,<7
+# Capture d'écran locale
+mss>=9.0,<12
+numpy>=1.26
+opencv-python-headless>=4.8
+# Lecture de texte locale (modèles ONNX inclus dans le paquet, aucun téléchargement au lancement)
+rapidocr>=3.10,<4
+onnxruntime>=1.18
