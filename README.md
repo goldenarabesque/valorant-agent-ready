@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/alert-card.png" alt="The alert card shown in a corner of the screen when agent select opens" width="420">
+  <img src="docs/alert-card.png" alt="The alert card shown in a corner of the screen when agent select opens" width="440">
 </p>
 
 > Screenshots show the built-in initials icons; official agent portraits are downloaded on first launch.

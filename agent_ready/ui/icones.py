@@ -1,4 +1,4 @@
-"""Icons drawn by the app in the "Protocole" style (no official artwork bundled).
+"""Icons drawn by the app in the "Protocole 2027" style (no official artwork bundled).
 
 Tu peux utiliser tes propres images : place `jett.png`, `kayo.png`… dans le
 "icones" settings folder (Advanced tools > Icons folder).
@@ -49,15 +49,14 @@ def hachures(p: QPainter, zone: QPainterPath, couleur: QColor, pas: float, epais
 
 
 def losange_role(p: QPainter, role: str, centre: QPointF, r: float) -> None:
-    """Colored role diamond with its pictogram."""
-    forme = QPolygonF([centre + QPointF(0, -r), centre + QPointF(r, 0), centre + QPointF(0, r), centre + QPointF(-r, 0)])
-    p.setPen(QPen(QColor(theme.ENCRE), max(1.0, r * 0.22)))
+    """Round role badge with its pictogram."""
+    p.setPen(QPen(QColor(theme.ENCRE), max(1.0, r * 0.24)))
     p.setBrush(QColor(COULEURS_ROLES.get(role, theme.ROUGE)))
-    p.drawPolygon(forme)
-    g = r * 0.42
+    p.drawEllipse(centre, r, r)
+    g = r * 0.5
     x, y = centre.x(), centre.y()
     encre = QColor(theme.ENCRE)
-    p.setPen(QPen(encre, max(1.0, r * 0.17), Qt.SolidLine, Qt.SquareCap, Qt.MiterJoin))
+    p.setPen(QPen(encre, max(1.0, r * 0.18), Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
     p.setBrush(Qt.NoBrush)
     if role == "Duelist":          # chevron d'assaut
         p.drawPolyline(QPolygonF([QPointF(x - g * 0.6, y - g * 0.8), QPointF(x + g * 0.5, y), QPointF(x - g * 0.6, y + g * 0.8)]))
@@ -84,19 +83,22 @@ def pixmap_agent(agent: Agent, taille: int, ratio: float = 1.0) -> QPixmap:
     p = QPainter(px)
     p.setRenderHints(QPainter.Antialiasing | QPainter.SmoothPixmapTransform | QPainter.TextAntialiasing)
     rect = QRectF(0.5, 0.5, taille - 1, taille - 1)
-    forme = theme.chanfrein(rect, taille * 0.2, "hd bg")
+    forme = theme.arrondi(rect, taille * 0.3)
     base = QColor(agent.couleur)
 
     perso = _image_perso(agent)
     image = QPixmap(str(perso)) if perso else QPixmap()
 
-    # background: gradient in the agent's color + hatching
+    # background: vivid gradient in the agent's color + soft top light
     degrade = QLinearGradient(rect.topLeft(), rect.bottomRight())
-    degrade.setColorAt(0.0, theme.melange(base, "#FFFFFF", 0.08))
-    degrade.setColorAt(0.55, theme.melange(base, theme.NUIT, 0.45))
-    degrade.setColorAt(1.0, theme.melange(base, theme.ENCRE, 0.8))
+    degrade.setColorAt(0.0, theme.melange(base, "#FFFFFF", 0.12))
+    degrade.setColorAt(0.6, theme.melange(base, theme.NUIT, 0.35))
+    degrade.setColorAt(1.0, theme.melange(base, theme.ENCRE, 0.75))
     p.fillPath(forme, QBrush(degrade))
-    hachures(p, forme, QColor(255, 255, 255, 18), max(3.0, taille * 0.085))
+    lumiere = QLinearGradient(rect.topLeft(), QPointF(rect.left(), rect.top() + taille * 0.55))
+    lumiere.setColorAt(0.0, QColor(255, 255, 255, 46))
+    lumiere.setColorAt(1.0, QColor(255, 255, 255, 0))
+    p.fillPath(forme, QBrush(lumiere))
 
     if not image.isNull():
         # portrait (transparent background) over the gradient, cropped to the tile
@@ -113,52 +115,50 @@ def pixmap_agent(agent: Agent, taille: int, ratio: float = 1.0) -> QPixmap:
         p.setClipping(False)
     else:
         # sigle
-        p.setFont(theme.police(max(6.0, taille * 0.29), 800, titre=True))
-        zone_txt = rect.adjusted(taille * 0.1, 0, 0, -taille * 0.06)
-        p.setPen(QColor(0, 0, 0, 120))
-        p.drawText(zone_txt.translated(0, max(1.0, taille * 0.02)), Qt.AlignLeft | Qt.AlignVCenter, agent.sigle)
-        p.setPen(QColor(theme.CREME))
-        p.drawText(zone_txt, Qt.AlignLeft | Qt.AlignVCenter, agent.sigle)
+        p.setFont(theme.police(max(6.0, taille * 0.27), 800, titre=True, espacement=-0.3))
+        zone_txt = rect.adjusted(0, -taille * 0.04, 0, -taille * 0.04)
+        p.setPen(QColor(0, 0, 0, 90))
+        p.drawText(zone_txt.translated(0, max(1.0, taille * 0.02)), Qt.AlignCenter, agent.sigle)
+        p.setPen(QColor("white"))
+        p.drawText(zone_txt, Qt.AlignCenter, agent.sigle)
 
-    # outline + light edge at the top
-    p.setPen(QPen(QColor(255, 255, 255, 46), 1))
+    # hairline outline
+    contour = QLinearGradient(rect.topLeft(), rect.bottomLeft())
+    contour.setColorAt(0.0, QColor(255, 255, 255, 90))
+    contour.setColorAt(1.0, QColor(255, 255, 255, 18))
+    p.setPen(QPen(QBrush(contour), 1))
     p.setBrush(Qt.NoBrush)
     p.drawPath(forme)
-    p.setPen(QPen(theme.melange(base, "#FFFFFF", 0.35), max(1.0, taille * 0.03)))
-    p.drawLine(QPointF(rect.left() + 1, rect.top() + 1), QPointF(rect.left() + taille * 0.38, rect.top() + 1))
 
-    r = taille * 0.17
-    losange_role(p, agent.role, QPointF(taille - r - taille * 0.06, taille - r - taille * 0.06), r)
+    r = taille * 0.15
+    losange_role(p, agent.role, QPointF(taille - r - taille * 0.04, taille - r - taille * 0.04), r)
     p.end()
     return px
 
 
 def pixmap_app(taille: int = 64) -> QPixmap:
-    """App icon: chamfered red tile, targeting brackets and a "ready" check mark."""
+    """App icon: rounded red-to-pink tile, reticle ring and a "ready" check mark."""
     px = QPixmap(taille, taille)
     px.fill(Qt.transparent)
     p = QPainter(px)
     p.setRenderHint(QPainter.Antialiasing)
     t = float(taille)
     rect = QRectF(0.5, 0.5, t - 1, t - 1)
-    forme = theme.chanfrein(rect, t * 0.24, "hd bg")
-    degrade = QLinearGradient(rect.topLeft(), rect.bottomRight())
-    degrade.setColorAt(0.0, QColor("#FF5C69"))
-    degrade.setColorAt(1.0, QColor("#B32F3B"))
-    p.fillPath(forme, QBrush(degrade))
-    if taille >= 32:
-        hachures(p, forme, QColor(255, 255, 255, 22), t * 0.1, max(1.0, t * 0.02))
-    creme = QColor(theme.CREME)
-    e = max(1.6, t * 0.07)
-    p.setPen(QPen(creme, e, Qt.SolidLine, Qt.SquareCap, Qt.MiterJoin))
+    forme = theme.arrondi(rect, t * 0.28)
+    p.fillPath(forme, QBrush(theme.degrade_accent(rect, "#FF5A63", "#E0246F")))
+    lumiere = QLinearGradient(rect.topLeft(), QPointF(0, t * 0.6))
+    lumiere.setColorAt(0.0, QColor(255, 255, 255, 70))
+    lumiere.setColorAt(1.0, QColor(255, 255, 255, 0))
+    p.fillPath(forme, QBrush(lumiere))
+    blanc = QColor("white")
+    c = rect.center()
+    rayon = t * 0.28
+    p.setPen(QPen(theme.couleur(blanc, 150), max(1.4, t * 0.055), Qt.SolidLine, Qt.RoundCap))
     p.setBrush(Qt.NoBrush)
-    m, l = t * 0.17, t * 0.2
-    # brackets on the two uncut corners
-    p.drawPolyline(QPolygonF([QPointF(m, m + l), QPointF(m, m), QPointF(m + l, m)]))
-    p.drawPolyline(QPolygonF([QPointF(t - m, t - m - l), QPointF(t - m, t - m), QPointF(t - m - l, t - m)]))
-    # "ready" check mark
-    p.setPen(QPen(creme, max(2.0, t * 0.1), Qt.SolidLine, Qt.SquareCap, Qt.MiterJoin))
-    p.drawPolyline(QPolygonF([QPointF(t * 0.3, t * 0.52), QPointF(t * 0.44, t * 0.66), QPointF(t * 0.72, t * 0.36)]))
+    for angle in (20, 110, 200, 290):  # reticle ring, four arcs
+        p.drawArc(QRectF(c.x() - rayon, c.y() - rayon, 2 * rayon, 2 * rayon), angle * 16, 50 * 16)
+    p.setPen(QPen(blanc, max(2.0, t * 0.1), Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+    p.drawPolyline(QPolygonF([QPointF(t * 0.34, t * 0.52), QPointF(t * 0.46, t * 0.63), QPointF(t * 0.68, t * 0.39)]))
     p.end()
     return px
 
