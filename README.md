@@ -2,11 +2,10 @@
 
 **Never miss your main.** A lightweight Windows assistant that reminds you of your favorite agent the moment VALORANT's agent select opens. It only informs: you always pick and lock your agent yourself.
 
-**[Download](../../releases/latest)**
+**Coming soon.** VALORANT Agent Ready isn't available for download yet.
 
 <p align="center">
-  <a href="../../releases/latest"><img src="https://img.shields.io/github/downloads/goldenarabesque/valorant-agent-ready/total?style=flat-square&label=downloads&labelColor=0f1923&color=ff4655" alt="Total downloads"></a>
-  <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/goldenarabesque/valorant-agent-ready?style=flat-square&label=release&labelColor=0f1923&color=ff4655" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/status-coming%20soon-ff4655?style=flat-square&labelColor=0f1923" alt="Status: coming soon">
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-ff4655?style=flat-square&labelColor=0f1923" alt="Windows 10 and 11">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/goldenarabesque/valorant-agent-ready?style=flat-square&labelColor=0f1923&color=ff4655" alt="MIT License"></a>
 </p>
@@ -48,21 +47,9 @@ VALORANT Agent Ready is a notification tool, nothing more:
 - Riot IDs, passwords and account data are never read or stored.
 - Everything the app keeps lives in `%APPDATA%\VALORANT Agent Ready\`: your settings, optional calibration fingerprints, the agent portraits and the generated chime.
 
-## Download and install
+## Download
 
-From the **[latest release](../../releases/latest)**:
-
-- **`VALORANT-Agent-Ready-Setup.exe`** (recommended): installs for your Windows account, no admin rights needed, with a Start menu shortcut and a clean uninstall from *Settings > Apps*.
-- **`VALORANT-Agent-Ready-Portable.zip`**: the same app without installing. Unzip the folder and run `VALORANT Agent Ready.exe`, keeping the `_internal` folder next to it.
-
-The executable isn't code-signed yet, so Windows SmartScreen may say *Windows protected your PC*. Click **More info**, then **Run anyway**.
-
-### Verify your download
-
-Every file is built by GitHub Actions from the tagged source (`.github/workflows/release.yml`):
-
-- compare its SHA-256 with `SHA256SUMS.txt` (`Get-FileHash .\VALORANT-Agent-Ready-Setup.exe` in PowerShell);
-- or check the build attestation (public releases): `gh attestation verify VALORANT-Agent-Ready-Setup.exe --repo goldenarabesque/valorant-agent-ready`.
+**Coming soon.** The first public release is being prepared. Watch or star the repository to be notified when it's out.
 
 ### Recommended VALORANT setting
 
