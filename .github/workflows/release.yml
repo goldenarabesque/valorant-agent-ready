@@ -43,7 +43,10 @@ jobs:
             ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } |
             Set-Content SHA256SUMS.txt -Encoding ascii
           Get-Content SHA256SUMS.txt
+      # Artifact attestations are free for public repositories only:
+      # the step is skipped while the repository is private.
       - name: Build attestation
+        if: ${{ !github.event.repository.private }}
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: |

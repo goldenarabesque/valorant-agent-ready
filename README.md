@@ -62,7 +62,7 @@ The executable isn't code-signed yet, so Windows SmartScreen may say *Windows pr
 Every file is built by GitHub Actions from the tagged source (`.github/workflows/release.yml`):
 
 - compare its SHA-256 with `SHA256SUMS.txt` (`Get-FileHash .\VALORANT-Agent-Ready-Setup.exe` in PowerShell);
-- or check the build attestation: `gh attestation verify VALORANT-Agent-Ready-Setup.exe --repo goldenarabesque/valorant-agent-ready`.
+- or check the build attestation (public releases): `gh attestation verify VALORANT-Agent-Ready-Setup.exe --repo goldenarabesque/valorant-agent-ready`.
 
 ### Recommended VALORANT setting
 
