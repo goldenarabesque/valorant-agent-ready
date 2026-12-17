@@ -1,4 +1,4 @@
-"""Point d'entrée : python -m agent_ready"""
+"""Entry point: python -m agent_ready"""
 
 from .app import main
 

@@ -1,8 +1,8 @@
-"""Réglages de l'application, enregistrés en JSON dans le dossier utilisateur.
+"""App settings, saved as JSON in the user folder.
 
-Contenu enregistré : agent préféré, options d'interface et de détection,
-empreintes de calibration (256 bits chacune, aucune image).
-Jamais d'identifiant Riot, de mot de passe ou de donnée de compte.
+Saved content: favorite agent, interface and detection options, calibration
+fingerprints (256 bits each, no image).
+Never a Riot ID, a password or any account data.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ MAX_EMPREINTES = 6
 
 
 def dossier_config() -> Path:
-    """Dossier des réglages : %APPDATA%\\VALORANT Agent Ready sous Windows."""
+    """Settings folder: %APPDATA%\\VALORANT Agent Ready on Windows."""
     if sys.platform == "win32":
         base = Path(os.environ.get("APPDATA") or Path.home() / "AppData" / "Roaming")
     else:
@@ -42,28 +42,28 @@ def _empreintes_vides() -> dict:
 class Reglages:
     agent_prefere: str = "Jett"
 
-    # Détection
-    detection_active: bool = False          # désactivée par défaut (confidentialité)
-    mode_capture: str = "fenetre"           # "fenetre" = fenêtre VALORANT seulement
-    numero_ecran: int = 1                   # utilisé seulement en mode "ecran"
-    exiger_premier_plan: bool = True        # ne regarder que si VALORANT est au premier plan
-    veille_minutes: int = 10                # pause après une sélection (économie CPU)
+    # Detection
+    detection_active: bool = False          # off by default (privacy)
+    mode_capture: str = "fenetre"           # "fenetre" = VALORANT window only
+    numero_ecran: int = 1                   # only used in "ecran" mode
+    exiger_premier_plan: bool = True        # only look when VALORANT is in the foreground
+    veille_minutes: int = 10                # pause after agent select (saves CPU)
 
-    # Alertes
+    # Alerts
     notifications: bool = True
     notif_windows: bool = True
     fiche_agent: bool = True
     coin_fiche: str = "haut-droite"
     son: bool = False
 
-    # Fenêtre
+    # Window
     fenetre: str = "normale"
 
-    # Portraits des agents (téléchargés au premier lancement, mis à jour chaque semaine)
+    # Agent portraits (downloaded on first launch, refreshed weekly)
     portraits_auto: bool = True
-    portraits_maj: str = ""                 # date du dernier téléchargement réussi (AAAA-MM-JJ)
+    portraits_maj: str = ""                 # date of the last successful download (YYYY-MM-DD)
 
-    # Divers
+    # Misc
     confidentialite_acceptee: bool = False
     empreintes: dict = field(default_factory=_empreintes_vides)
 
@@ -87,7 +87,7 @@ class Reglages:
                 continue
             valeur = brut[f.name]
             defaut = getattr(reglages, f.name)
-            # On n'accepte que le bon type (bool n'est pas un int ici).
+            # Only accept the right type (bool doesn't count as int here).
             if isinstance(defaut, bool):
                 if isinstance(valeur, bool):
                     setattr(reglages, f.name, valeur)

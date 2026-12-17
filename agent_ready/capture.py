@@ -1,10 +1,10 @@
-"""Capture d'écran locale.
+"""Local screen capture.
 
-- La fenêtre VALORANT est repérée par son TITRE, avec l'API Windows standard
-  (EnumWindows / GetClientRect). Le processus du jeu n'est jamais ouvert,
-  aucune mémoire n'est lue, rien n'est injecté, Vanguard n'est pas sollicité.
-- L'image est prise avec `mss` (copie des pixels affichés, comme une capture
-  d'écran classique), réduite, puis gardée uniquement en mémoire vive.
+- The VALORANT window is found by its TITLE with the standard Windows API
+  (EnumWindows / GetClientRect). The game process is never opened, no memory
+  is read, nothing is injected, and Vanguard is never involved.
+- The image is taken with `mss` (a copy of the pixels on screen, like a regular
+  screenshot), scaled down, then kept in memory only.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from dataclasses import dataclass
 import cv2
 import numpy as np
 
-LARGEUR_ANALYSE = 960  # les images sont réduites à cette largeur avant analyse
+LARGEUR_ANALYSE = 960  # images are scaled down to this width before analysis
 
 
 @dataclass(frozen=True)
@@ -33,7 +33,7 @@ class FenetreJeu:
 
 
 # --------------------------------------------------------------------------
-# Recherche de la fenêtre (Windows uniquement)
+# Finding the window (Windows only)
 # --------------------------------------------------------------------------
 if sys.platform == "win32":
     import ctypes
@@ -69,17 +69,17 @@ if sys.platform == "win32":
                 classe = ctypes.create_unicode_buffer(256)
                 _user32.GetClassNameW(hwnd, classe, 256)
                 trouvees.append((hwnd, classe.value))
-            except Exception:  # noqa: BLE001 - un rappel ne doit jamais lever
+            except Exception:  # noqa: BLE001 - a callback must never raise
                 pass
             return True
 
         _user32.EnumWindows(_ProcEnum(rappel), 0)
-        # La fenêtre du jeu (Unreal Engine) passe en premier si elle existe.
+        # The game window (Unreal Engine) comes first when it exists.
         trouvees.sort(key=lambda t: t[1] != "UnrealWindow")
         return trouvees
 
     def trouver_fenetre_valorant() -> FenetreJeu | None:
-        """Position et état de la fenêtre VALORANT, ou None si elle est absente."""
+        """Position and state of the VALORANT window, or None if it is missing."""
         premier_plan = _user32.GetForegroundWindow()
         for hwnd, _classe in _fenetres_valorant():
             reduite = bool(_user32.IsIconic(hwnd))
@@ -94,7 +94,7 @@ if sys.platform == "win32":
             return FenetreJeu(point.x, point.y, largeur, hauteur, reduite, hwnd == premier_plan)
         return None
 
-else:  # Linux / macOS : utile seulement pour le développement et les tests
+else:  # Linux / macOS: only useful for development and tests
 
     def trouver_fenetre_valorant() -> FenetreJeu | None:
         return None
@@ -112,22 +112,22 @@ def reduire(image: np.ndarray, largeur: int = LARGEUR_ANALYSE) -> np.ndarray:
 
 
 def est_noire(image: np.ndarray) -> bool:
-    """Vrai si la capture est (quasi) noire : signe d'un plein écran exclusif non capturable."""
+    """True if the capture is (almost) black: a sign of uncapturable exclusive fullscreen."""
     petite = image[::8, ::8]
     return float(petite.mean()) < 4.0 and float(petite.std()) < 3.0
 
 
 class Captureur:
-    """Enveloppe de `mss`, à créer et utiliser dans un seul thread."""
+    """Wrapper around `mss`, to create and use in a single thread."""
 
     def __init__(self) -> None:
         self._sct = None
 
     def _mss(self):
         if self._sct is None:
-            import mss  # import tardif : n'est chargé que si la détection sert
+            import mss  # late import: only loaded when detection is used
 
-            fabrique = getattr(mss, "MSS", None) or mss.mss  # mss >= 10 : MSS ; avant : mss()
+            fabrique = getattr(mss, "MSS", None) or mss.mss  # mss >= 10: MSS; before: mss()
             self._sct = fabrique()
         return self._sct
 
@@ -138,7 +138,7 @@ class Captureur:
         return dict(self._mss().monitors[0])
 
     def capturer(self, zone: dict) -> np.ndarray:
-        """Capture la zone (pixels physiques) et renvoie une image BGR réduite, en mémoire."""
+        """Captures the area (physical pixels) and returns a scaled-down BGR image, in memory."""
         zone = _borner(zone, self.bureau())
         cliche = self._mss().grab(zone)
         bgra = np.asarray(cliche)

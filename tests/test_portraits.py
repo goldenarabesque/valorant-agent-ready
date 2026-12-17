@@ -1,4 +1,4 @@
-"""Téléchargement des portraits : testé contre un faux serveur local (aucune image réelle)."""
+"""Portrait download: tested against a local fake server (no real images)."""
 
 from __future__ import annotations
 
@@ -57,14 +57,14 @@ def test_telechargement_et_ajout_agents(faux_serveur, tmp_path):
     assert resultat.telecharges == 3
     assert sorted(f.name for f in dossier.glob("*.png")) == ["jett.png", "kayo.png", "nouvelle.png"]
     assert resultat.nouveaux_agents == ["Nouvelle"]
-    assert len(resultat.erreurs) == 2  # faux PNG + hôte non autorisé
+    assert len(resultat.erreurs) == 2  # fake PNG + host not allowed
     assert json.loads(perso.read_text(encoding="utf-8"))["agents"][0] == {
-        "nom": "Nouvelle", "role": "Sentinelle", "sigle": "NO",
+        "nom": "Nouvelle", "role": "Sentinel", "sigle": "NO",
     }
     assert len(vus) == 5
 
 
-def test_reseau_refermé_apres_telechargement(faux_serveur, tmp_path):
+def test_network_closed_after_download(faux_serveur, tmp_path):
     garde_reseau.activer()
     portraits.telecharger(set(), url_api=f"{faux_serveur}/agents.json", hotes=("127.0.0.1",),
                           dossier=tmp_path / "p", fichier_agents_perso=tmp_path / "a.json")
@@ -90,7 +90,7 @@ def test_quand_telecharger():
 
     jour = date(2026, 12, 17)
     assert portraits.doit_telecharger(True, 0, "", jour)              # premier lancement
-    assert not portraits.doit_telecharger(False, 0, "", jour)         # désactivé
+    assert not portraits.doit_telecharger(False, 0, "", jour)         # turned off
     assert not portraits.doit_telecharger(True, 30, "2026-12-15", jour)
     assert portraits.doit_telecharger(True, 30, "2026-12-10", jour)   # une semaine plus tard
     assert portraits.doit_telecharger(True, 30, "n'importe quoi", jour)

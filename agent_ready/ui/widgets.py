@@ -1,4 +1,4 @@
-"""Composants d'interface « Protocole »."""
+""""Protocole" UI components."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ from .icones import hachures, losange_role, pixmap_agent
 # ------------------------------------------------------------------ outils
 def crochets(p: QPainter, r: QRectF, longueur: float, couleur: QColor, epaisseur: float = 2.0,
              coins: str = "hg hd bd bg") -> None:
-    """Crochets de visée dans les coins d'un rectangle."""
+    """Targeting brackets in the corners of a rectangle."""
     p.setPen(QPen(couleur, epaisseur, Qt.SolidLine, Qt.SquareCap, Qt.MiterJoin))
     p.setBrush(Qt.NoBrush)
     l, t, rr, b = r.left(), r.top(), r.right(), r.bottom()
@@ -40,7 +40,7 @@ def crochets(p: QPainter, r: QRectF, longueur: float, couleur: QColor, epaisseur
 
 
 def nom_filigrane(p: QPainter, texte: str, droite: float, bas: float, taille: float, couleur: QColor) -> None:
-    """Grand nom en contour, en filigrane, aligné à droite."""
+    """Large outlined watermark name, right-aligned."""
     f = theme.police(taille, 900, titre=True)
     largeur = QFontMetrics(f).horizontalAdvance(texte)
     chemin = QPainterPath()
@@ -52,7 +52,7 @@ def nom_filigrane(p: QPainter, texte: str, droite: float, bas: float, taille: fl
 
 # ------------------------------------------------------------- interrupteur
 class Interrupteur(QAbstractButton):
-    """Interrupteur on/off anguleux et animé."""
+    """Angular, animated on/off switch."""
 
     def __init__(self, parent: QWidget | None = None, petit: bool = False) -> None:
         super().__init__(parent)
@@ -67,7 +67,7 @@ class Interrupteur(QAbstractButton):
         self.toggled.connect(self._animer)
 
     def definir(self, coche: bool) -> None:
-        """Change l'état sans émettre de signal ni d'animation."""
+        """Sets the state without emitting a signal or animating."""
         self.blockSignals(True)
         self.setChecked(coche)
         self.blockSignals(False)
@@ -118,7 +118,7 @@ class Interrupteur(QAbstractButton):
 
 # ------------------------------------------------------------------ boutons
 class BoutonTactique(QPushButton):
-    """Bouton chanfreiné en majuscules. variante : primaire | secondaire | danger."""
+    """Chamfered uppercase button. variante: primaire | secondaire | danger."""
 
     def __init__(self, texte: str, variante: str = "secondaire", parent: QWidget | None = None) -> None:
         super().__init__(texte, parent)
@@ -170,7 +170,7 @@ class BoutonTactique(QPushButton):
 
 # ------------------------------------------------------------------ panneaux
 class LigneHUD(QWidget):
-    """Filet horizontal terminé par une petite graduation."""
+    """Horizontal rule ending with small tick marks."""
 
     def __init__(self) -> None:
         super().__init__()
@@ -189,7 +189,7 @@ class LigneHUD(QWidget):
 
 
 class Panneau(QFrame):
-    """Panneau chanfreiné avec crochets de visée."""
+    """Chamfered panel with targeting brackets."""
 
     def __init__(self) -> None:
         super().__init__()
@@ -234,7 +234,7 @@ def separateur() -> QFrame:
 
 
 class LigneReglage(QWidget):
-    """Libellé + aide à gauche, contrôle à droite."""
+    """Label and help text on the left, control on the right."""
 
     def __init__(self, libelle: str, aide: str = "", controle: QWidget | None = None, retrait: int = 0) -> None:
         super().__init__()
@@ -264,7 +264,7 @@ class LigneReglage(QWidget):
 
 
 class Led(QWidget):
-    """Petit voyant carré."""
+    """Small square status light."""
 
     def __init__(self, taille: int = 10) -> None:
         super().__init__()
@@ -284,7 +284,7 @@ class Led(QWidget):
 
 
 class Balise(QWidget):
-    """Badge « hors ligne » chanfreiné."""
+    """Chamfered status badge."""
 
     def __init__(self, titre: str, sous_titre: str, couleur: str = theme.VERT) -> None:
         super().__init__()
@@ -312,11 +312,11 @@ class Balise(QWidget):
         p.drawText(QRectF(32, 21, r.width() - 36, 16), Qt.AlignLeft | Qt.AlignVCenter, self._sous_titre)
 
 
-# ---------------------------------------------------------------- état
+# ---------------------------------------------------------------- status
 class EtapesEtat(QWidget):
-    """Barre à chevrons : EN ATTENTE ▸ MATCH TROUVÉ ▸ SÉLECTION DÉTECTÉE."""
+    """Chevron bar: WAITING ▸ MATCH FOUND ▸ AGENT SELECT DETECTED."""
 
-    ETAPES = ("En attente", "Match trouvé", "Sélection détectée")
+    ETAPES = ("Waiting", "Match found", "Agent select detected")
     COULEURS = (theme.ACIER, theme.AMBRE, theme.VERT)
 
     def __init__(self) -> None:
@@ -335,7 +335,7 @@ class EtapesEtat(QWidget):
         p.setRenderHints(QPainter.Antialiasing | QPainter.TextAntialiasing)
         h = self.height() - 2
         ecart, pointe = 4.0, 11.0
-        poids = (0.92, 1.0, 1.3)  # le dernier libellé est le plus long
+        poids = (0.92, 1.0, 1.3)  # the last label is the longest
         utile = self.width() - 2 * ecart
         x_debut = 0.0
         for i in range(3):
@@ -361,7 +361,7 @@ class EtapesEtat(QWidget):
                 p.setBrush(theme.couleur(theme.AMBRE, 22))
                 p.drawPath(forme)
                 hachures(p, forme, theme.couleur(theme.AMBRE, 70), 7, 1.4)
-                couleur_txt, libelle = QColor(theme.AMBRE), "Non confirmé"
+                couleur_txt, libelle = QColor(theme.AMBRE), "Not confirmed"
             elif courant:
                 p.setPen(Qt.NoPen)
                 p.setBrush(col)
@@ -381,7 +381,7 @@ class EtapesEtat(QWidget):
             gauche = x0 + (pointe if i > 0 else 0) + 4
             droite = x1 - (pointe if i < 2 else 0) - 4
             zone = QRectF(gauche, 1, droite - gauche, h)
-            # Ajuste : index + libellé, puis libellé seul, puis taille réduite.
+            # Fit: index + label, then label only, then a smaller size.
             choix = None
             for texte in (f"0{i + 1}  {libelle.upper()}", libelle.upper()):
                 for taille in (8.8, 8.2, 7.6, 7.0):
@@ -399,7 +399,7 @@ class EtapesEtat(QWidget):
 
 # ------------------------------------------------------------ agent choisi
 class ApercuAgent(QWidget):
-    """Fiche de l'agent préféré dans la fenêtre principale."""
+    """Favorite agent card in the main window."""
 
     def __init__(self) -> None:
         super().__init__()
@@ -423,7 +423,7 @@ class ApercuAgent(QWidget):
         p.setPen(QPen(QColor(theme.TRAIT_FORT), 1))
         p.setBrush(degrade_fond)
         p.drawPath(forme)
-        # hachures et nom géant en filigrane, côté droit
+        # hatching and giant watermark name on the right
         droite = QPainterPath()
         droite.addRect(QRectF(r.width() * 0.55, 0, r.width() * 0.45, r.height()))
         hachures(p, forme.intersected(droite), theme.couleur(a.couleur, 34), 9, 1.2)
@@ -440,7 +440,7 @@ class ApercuAgent(QWidget):
         p.fillRect(QRectF(x, 22, 3, 12), QColor(theme.ROUGE))
         p.setPen(QColor(theme.GRIS))
         p.setFont(theme.police(8.5, 700, titre=True, espacement=2.0))
-        p.drawText(QRectF(x + 9, 19, 300, 18), Qt.AlignLeft | Qt.AlignVCenter, "AGENT PRÉFÉRÉ")
+        p.drawText(QRectF(x + 9, 19, 300, 18), Qt.AlignLeft | Qt.AlignVCenter, "FAVORITE AGENT")
         p.setPen(QColor(theme.CREME))
         p.setFont(theme.police(27, 800, titre=True, espacement=1.0))
         p.drawText(QRectF(x, 36, self.width() - x - 16, 44), Qt.AlignLeft | Qt.AlignVCenter, a.nom.upper())
@@ -460,7 +460,7 @@ class ApercuAgent(QWidget):
 
 # ------------------------------------------------------------ grille d'agents
 class DelegueAgent(QStyledItemDelegate):
-    """Tuile d'agent : icône chanfreinée, nom condensé, crochets rouges si choisi."""
+    """Agent tile: chamfered icon, condensed name, red brackets when selected."""
 
     TAILLE = QSize(90, 96)
 
@@ -502,7 +502,7 @@ class DelegueAgent(QStyledItemDelegate):
 
 # ------------------------------------------------------------------ fond
 class FondTactique(QWidget):
-    """Fond de fenêtre : encre, grille fine, bande hachurée et filet rouge."""
+    """Window background: ink, fine grid, hatched band and red rule."""
 
     def paintEvent(self, _evt) -> None:
         p = QPainter(self)
@@ -515,12 +515,12 @@ class FondTactique(QWidget):
         for y in range(0, h, pas):
             p.drawLine(0, y, w, y)
         p.setRenderHint(QPainter.Antialiasing)
-        # bande hachurée en haut à droite
+        # hatched band, top right
         bande = QPainterPath()
         bande.addPolygon(QPolygonF([QPointF(w - 330, 0), QPointF(w, 0), QPointF(w, 26), QPointF(w - 304, 26)]))
         bande.closeSubpath()
         hachures(p, bande, theme.couleur(theme.ROUGE, 60), 9, 2)
-        # filet rouge en haut à gauche
+        # red rule, top left
         p.fillRect(QRectF(0, 0, 160, 3), QColor(theme.ROUGE))
         p.fillRect(QRectF(164, 0, 18, 3), theme.couleur(theme.ROUGE, 120))
         # graduations en bas

@@ -1,7 +1,7 @@
-"""Icônes dessinées par l'application, style « Protocole » (aucun visuel officiel inclus).
+"""Icons drawn by the app in the "Protocole" style (no official artwork bundled).
 
 Tu peux utiliser tes propres images : place `jett.png`, `kayo.png`… dans le
-dossier « icones » des réglages (Outils avancés > Dossier des icônes).
+"icones" settings folder (Advanced tools > Icons folder).
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ def dossier_icones() -> Path:
 
 
 def _image_perso(agent: Agent) -> Path | None:
-    """Ton image (dossier « icones ») en priorité, sinon le portrait téléchargé (dossier « portraits »)."""
+    """Your own image ("icones" folder) first, otherwise the downloaded portrait ("portraits" folder)."""
     for ext in EXTENSIONS:
         chemin = dossier_icones() / f"{agent.cle}{ext}"
         if chemin.exists():
@@ -36,7 +36,7 @@ def _image_perso(agent: Agent) -> Path | None:
 
 
 def hachures(p: QPainter, zone: QPainterPath, couleur: QColor, pas: float, epaisseur: float = 1.0) -> None:
-    """Hachures diagonales à 45°, limitées à une forme."""
+    """45° diagonal hatching, clipped to a shape."""
     r = zone.boundingRect()
     p.save()
     p.setClipPath(zone, Qt.IntersectClip)
@@ -49,7 +49,7 @@ def hachures(p: QPainter, zone: QPainterPath, couleur: QColor, pas: float, epais
 
 
 def losange_role(p: QPainter, role: str, centre: QPointF, r: float) -> None:
-    """Losange coloré du rôle avec son pictogramme."""
+    """Colored role diamond with its pictogram."""
     forme = QPolygonF([centre + QPointF(0, -r), centre + QPointF(r, 0), centre + QPointF(0, r), centre + QPointF(-r, 0)])
     p.setPen(QPen(QColor(theme.ENCRE), max(1.0, r * 0.22)))
     p.setBrush(QColor(COULEURS_ROLES.get(role, theme.ROUGE)))
@@ -59,13 +59,13 @@ def losange_role(p: QPainter, role: str, centre: QPointF, r: float) -> None:
     encre = QColor(theme.ENCRE)
     p.setPen(QPen(encre, max(1.0, r * 0.17), Qt.SolidLine, Qt.SquareCap, Qt.MiterJoin))
     p.setBrush(Qt.NoBrush)
-    if role == "Duelliste":          # chevron d'assaut
+    if role == "Duelist":          # chevron d'assaut
         p.drawPolyline(QPolygonF([QPointF(x - g * 0.6, y - g * 0.8), QPointF(x + g * 0.5, y), QPointF(x - g * 0.6, y + g * 0.8)]))
-    elif role == "Initiateur":       # repérage
+    elif role == "Initiator":       # recon
         p.drawEllipse(centre, g * 0.75, g * 0.75)
         p.setBrush(encre)
         p.drawEllipse(centre, g * 0.2, g * 0.2)
-    elif role == "Contrôleur":       # zone contrôlée
+    elif role == "Controller":       # controlled zone
         p.drawRect(QRectF(x - g * 0.7, y - g * 0.7, g * 1.4, g * 1.4))
         p.setBrush(encre)
         p.drawRect(QRectF(x - g * 0.25, y - g * 0.25, g * 0.5, g * 0.5))
@@ -90,7 +90,7 @@ def pixmap_agent(agent: Agent, taille: int, ratio: float = 1.0) -> QPixmap:
     perso = _image_perso(agent)
     image = QPixmap(str(perso)) if perso else QPixmap()
 
-    # fond : dégradé à la couleur de l'agent + hachures
+    # background: gradient in the agent's color + hatching
     degrade = QLinearGradient(rect.topLeft(), rect.bottomRight())
     degrade.setColorAt(0.0, theme.melange(base, "#FFFFFF", 0.08))
     degrade.setColorAt(0.55, theme.melange(base, theme.NUIT, 0.45))
@@ -99,7 +99,7 @@ def pixmap_agent(agent: Agent, taille: int, ratio: float = 1.0) -> QPixmap:
     hachures(p, forme, QColor(255, 255, 255, 18), max(3.0, taille * 0.085))
 
     if not image.isNull():
-        # portrait (fond transparent) posé sur le dégradé, recadré dans la tuile
+        # portrait (transparent background) over the gradient, cropped to the tile
         image = image.scaled(round(taille * ratio), round(taille * ratio), Qt.KeepAspectRatioByExpanding,
                              Qt.SmoothTransformation)
         image.setDevicePixelRatio(ratio)
@@ -120,7 +120,7 @@ def pixmap_agent(agent: Agent, taille: int, ratio: float = 1.0) -> QPixmap:
         p.setPen(QColor(theme.CREME))
         p.drawText(zone_txt, Qt.AlignLeft | Qt.AlignVCenter, agent.sigle)
 
-    # filet + liseré lumineux en haut
+    # outline + light edge at the top
     p.setPen(QPen(QColor(255, 255, 255, 46), 1))
     p.setBrush(Qt.NoBrush)
     p.drawPath(forme)
@@ -134,7 +134,7 @@ def pixmap_agent(agent: Agent, taille: int, ratio: float = 1.0) -> QPixmap:
 
 
 def pixmap_app(taille: int = 64) -> QPixmap:
-    """Icône de l'application : tuile rouge chanfreinée, crochets de visée et coche « prêt »."""
+    """App icon: chamfered red tile, targeting brackets and a "ready" check mark."""
     px = QPixmap(taille, taille)
     px.fill(Qt.transparent)
     p = QPainter(px)
@@ -153,10 +153,10 @@ def pixmap_app(taille: int = 64) -> QPixmap:
     p.setPen(QPen(creme, e, Qt.SolidLine, Qt.SquareCap, Qt.MiterJoin))
     p.setBrush(Qt.NoBrush)
     m, l = t * 0.17, t * 0.2
-    # crochets aux deux coins non coupés
+    # brackets on the two uncut corners
     p.drawPolyline(QPolygonF([QPointF(m, m + l), QPointF(m, m), QPointF(m + l, m)]))
     p.drawPolyline(QPolygonF([QPointF(t - m, t - m - l), QPointF(t - m, t - m), QPointF(t - m - l, t - m)]))
-    # coche « prêt »
+    # "ready" check mark
     p.setPen(QPen(creme, max(2.0, t * 0.1), Qt.SolidLine, Qt.SquareCap, Qt.MiterJoin))
     p.drawPolyline(QPolygonF([QPointF(t * 0.3, t * 0.52), QPointF(t * 0.44, t * 0.66), QPointF(t * 0.72, t * 0.36)]))
     p.end()

@@ -3,15 +3,15 @@ setlocal EnableExtensions
 chcp 65001 >nul
 cd /d "%~dp0"
 if not exist ".venv\Scripts\python.exe" (
-    echo Lance d'abord installer.bat.
+    echo Run installer.bat first.
     pause
     exit /b 1
 )
-echo Installation de PyInstaller ...
+echo Installing PyInstaller ...
 ".venv\Scripts\python.exe" -m pip install "pyinstaller>=6.6" --disable-pip-version-check -q
-if errorlevel 1 goto :erreur
+if errorlevel 1 goto :error
 
-echo Construction de l'exécutable : quelques minutes ...
+echo Building the executable: a few minutes ...
 ".venv\Scripts\python.exe" -m PyInstaller --noconfirm --clean --windowed ^
   --name "VALORANT Agent Ready" ^
   --icon "ressources\icone.ico" ^
@@ -20,16 +20,16 @@ echo Construction de l'exécutable : quelques minutes ...
   --collect-binaries onnxruntime ^
   --exclude-module tkinter ^
   lancer_app.py
-if errorlevel 1 goto :erreur
+if errorlevel 1 goto :error
 
 echo.
-echo Terminé : dist\VALORANT Agent Ready\VALORANT Agent Ready.exe
-echo Copie tout le dossier "dist\VALORANT Agent Ready" où tu veux.
+echo Done: dist\VALORANT Agent Ready\VALORANT Agent Ready.exe
+echo Move the whole "dist\VALORANT Agent Ready" folder wherever you like.
 pause
 exit /b 0
 
-:erreur
+:error
 echo.
-echo La construction a échoué : lis les messages ci-dessus.
+echo The build failed: see the messages above.
 pause
 exit /b 1

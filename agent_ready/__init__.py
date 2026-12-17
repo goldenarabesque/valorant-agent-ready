@@ -1,9 +1,9 @@
-"""VALORANT Agent Ready — assistant informatif de sélection d'agent.
+"""VALORANT Agent Ready — informational agent select assistant.
 
-Projet non officiel, non affilié à Riot Games. L'application ne lit pas la
-mémoire du jeu, n'injecte rien, n'envoie aucun clic ni aucune touche :
-elle regarde seulement l'écran, localement, et te prévient.
+Unofficial project, not affiliated with Riot Games. The app doesn't read game
+memory, injects nothing and sends no clicks or key presses: it only looks at
+the screen, locally, and lets you know.
 """
 
-__version__ = "1.2.0"
+__version__ = "1.3.0"
 NOM_APP = "VALORANT Agent Ready"

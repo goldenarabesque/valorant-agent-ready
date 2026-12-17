@@ -1,9 +1,8 @@
-"""Empreintes structurelles (calibration facultative).
+"""Layout fingerprints (optional calibration).
 
-Une empreinte = 256 bits calculés sur des bandes stables de l'écran : chaque
-bit dit seulement si une petite case contient beaucoup de contours (texte,
-boutons, grille d'icônes) ou non. Elle ne permet pas de reconstituer l'image.
-C'est la seule trace conservée après une calibration.
+A fingerprint is 256 bits computed on stable bands of the screen: each bit only
+says whether a small cell holds many edges (text, buttons, icon grid) or not.
+The image can't be rebuilt from it. It is the only trace kept after calibration.
 """
 
 from __future__ import annotations
@@ -11,19 +10,19 @@ from __future__ import annotations
 import cv2
 import numpy as np
 
-# Zones utilisées pour chaque écran : (gauche, haut, droite, bas, colonnes, lignes)
-# 16 colonnes x 8 lignes x 2 zones = 256 bits, ou 16 x 16 x 1 zone = 256 bits.
+# Areas used for each screen: (left, top, right, bottom, columns, rows)
+# 16 columns x 8 rows x 2 areas = 256 bits, or 16 x 16 x 1 area = 256 bits.
 ZONES = {
-    # Sélection : bandeau du haut (minuteur, équipes) + bas (grille d'agents, bouton).
-    # Le centre (illustration de l'agent survolé) varie trop : il est ignoré.
+    # Agent select: top band (timer, teams) + bottom (agent grid, button).
+    # The center (art of the hovered agent) varies too much: it is ignored.
     "selection": [(0.15, 0.00, 0.85, 0.18, 16, 8), (0.15, 0.62, 0.85, 1.00, 16, 8)],
-    # Match trouvé : grand titre au centre.
+    # Match found: large title in the center.
     "match_trouve": [(0.12, 0.25, 0.88, 0.75, 16, 16)],
 }
 NB_BITS = 256
 
 
-SEUIL_CONTOURS = 6.0  # en dessous, une case est considérée comme « vide » (fond flou)
+SEUIL_CONTOURS = 6.0  # below this, a cell counts as "empty" (blurred background)
 
 
 def calculer(image_bgr: np.ndarray, type_: str) -> int:
@@ -52,5 +51,5 @@ def depuis_hex(texte: str) -> int:
 
 
 def similarite(a: int, b: int) -> float:
-    """1.0 = identiques, ~0.5 = sans rapport."""
+    """1.0 = identical, ~0.5 = unrelated."""
     return 1.0 - bin(a ^ b).count("1") / NB_BITS

@@ -1,10 +1,10 @@
 {
-  "_aide": [
-    "Mots-clés recherchés par la lecture locale de l'écran (OCR).",
-    "zone = [gauche, haut, droite, bas] en fraction de la fenêtre VALORANT (0 à 1).",
-    "hauteur_min = hauteur minimale du texte, en fraction de la hauteur de la fenêtre.",
-    "Une expression peut être une chaîne, ou {\"texte\": \"...\", \"poids\": 0.7} pour un indice plus faible.",
-    "Accents, majuscules et ponctuation sont ignorés. Pour personnaliser : Outils avancés > Modifier les mots-clés."
+  "_help": [
+    "Keywords looked for by the local text recognition (OCR).",
+    "zone = [left, top, right, bottom] as a fraction of the VALORANT window (0 to 1).",
+    "hauteur_min = minimum text height, as a fraction of the window height.",
+    "An expression can be a string, or {\"texte\": \"...\", \"poids\": 0.7} for a weaker clue.",
+    "Accents, case and punctuation are ignored. To customize: Advanced tools > Edit keywords."
   ],
   "regles": {
     "match_trouve": [
@@ -54,7 +54,7 @@
     ]
   },
   "noms_agents": {
-    "_aide": "Plusieurs noms d'agents lisibles à l'écran = indice faible de sélection (seul, il ne suffit jamais à confirmer).",
+    "_help": "Several agent names readable on screen = a weak agent select clue (on its own, it never confirms).",
     "seuil_faible": 2,
     "score_faible": 0.30,
     "seuil_fort": 4,

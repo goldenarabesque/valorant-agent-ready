@@ -1,13 +1,12 @@
-"""Téléchargement facultatif des portraits officiels des agents.
+"""Agent portrait download.
 
-Déclenché uniquement par un clic de l'utilisateur. Les images publiques sont
-récupérées sur valorant-api.com (API communautaire qui sert les visuels de Riot
-Games) et rangées dans le dossier des réglages. Elles ne sont pas incluses dans
-l'application. La requête n'envoie aucune donnée personnelle : ni capture,
-ni identifiant, ni réglage.
+The public agent images are fetched from valorant-api.com (a community API that
+serves Riot Games' visuals) on first launch, then at most once a week, and kept
+in the settings folder. They are not bundled with the app. The request sends no
+personal data: no capture, no ID, no setting.
 
-Les portraits restent la propriété de Riot Games, utilisés selon sa politique
-pour les projets de fans (non commerciaux).
+The portraits remain the property of Riot Games and are used under its policy
+for (non-commercial) fan projects.
 """
 
 from __future__ import annotations
@@ -27,15 +26,16 @@ from .config import dossier_config
 
 URL_API = "https://valorant-api.com/v1/agents?isPlayableCharacter=true"
 HOTES = ("valorant-api.com", "media.valorant-api.com")
-ROLES_API = {"Duelist": "Duelliste", "Initiator": "Initiateur", "Controller": "Contrôleur", "Sentinel": "Sentinelle"}
+ROLES_API = {"Duelist": "Duelist", "Initiator": "Initiator", "Controller": "Controller", "Sentinel": "Sentinel"}
 INTERVALLE_MAJ_JOURS = 7
 TAILLE_MAX_IMAGE = 3 * 1024 * 1024
 TAILLE_MAX_JSON = 8 * 1024 * 1024
 ENTETE_PNG = b"\x89PNG\r\n\x1a\n"
 
 MENTION_RIOT = (
-    "VALORANT Agent Ready n'est ni approuvé ni soutenu par Riot Games. Riot Games, VALORANT et "
-    "tous les éléments associés sont des marques ou marques déposées de Riot Games, Inc."
+    "VALORANT Agent Ready isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games "
+    "or anyone officially involved in producing or managing Riot Games properties. Riot Games, VALORANT and all "
+    "associated properties are trademarks or registered trademarks of Riot Games, Inc."
 )
 
 
@@ -51,7 +51,7 @@ def portraits_installes() -> int:
 
 
 def doit_telecharger(auto: bool, installes: int, derniere_maj: str, aujourd_hui: date | None = None) -> bool:
-    """Premier lancement (aucun portrait) ou dernière mise à jour vieille d'une semaine ou plus."""
+    """First launch (no portraits) or last refresh at least a week old."""
     if not auto:
         return False
     if installes == 0:
@@ -72,21 +72,21 @@ class Resultat:
 
 def _lire(url: str, limite: int) -> bytes:
     requete = urllib.request.Request(url, headers={"User-Agent": "VALORANT-Agent-Ready"})
-    with urllib.request.urlopen(requete, timeout=20) as reponse:  # noqa: S310 - hôtes filtrés par le garde
+    with urllib.request.urlopen(requete, timeout=20) as reponse:  # noqa: S310 - hosts filtered by the guard
         donnees = reponse.read(limite + 1)
     if len(donnees) > limite:
-        raise ValueError("réponse trop volumineuse")
+        raise ValueError("response too large")
     return donnees
 
 
 def _ajouter_agents_perso(nouveaux: list[dict], fichier: Path) -> None:
-    """Ajoute les agents absents de la liste dans le agents.json personnel, sans rien écraser."""
+    """Adds missing agents to the user's agents.json without overwriting anything."""
     contenu: dict = {}
     if fichier.exists():
         try:
             contenu = json.loads(fichier.read_text(encoding="utf-8"))
         except (OSError, ValueError):
-            return  # fichier personnel illisible : on n'y touche pas
+            return  # unreadable user file: leave it alone
     if not isinstance(contenu, dict):
         return
     liste = contenu.setdefault("agents", [])
@@ -125,12 +125,12 @@ def telecharger(
             if not cle or not url:
                 continue
             if (urlparse(url).hostname or "").lower() not in hotes_permis:
-                resultat.erreurs.append(f"{nom} : adresse d'image inattendue, ignorée")
+                resultat.erreurs.append(f"{nom}: unexpected image address, skipped")
                 continue
             try:
                 image = _lire(url, TAILLE_MAX_IMAGE)
                 if not image.startswith(ENTETE_PNG):
-                    raise ValueError("ce n'est pas une image PNG")
+                    raise ValueError("not a PNG image")
                 temporaire = dossier / f"{cle}.tmp"
                 temporaire.write_bytes(image)
                 os.replace(temporaire, dossier / f"{cle}.png")

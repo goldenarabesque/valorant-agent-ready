@@ -1,13 +1,12 @@
-"""Garde réseau : bloque toute connexion sortante faite depuis le code Python.
+"""Network guard: blocks every outgoing connection made from Python code.
 
-L'application n'a besoin d'aucun accès réseau pour détecter l'écran. Ce garde
-est activé au tout début du lancement : si une bibliothèque tentait quand même
-de se connecter (téléchargement, télémétrie…), la tentative échouerait.
-Aucune image ne peut donc quitter le PC par ce biais.
+The app needs no network access to detect the screen. The guard is turned on
+at the very start: if a library still tried to connect (download, telemetry…),
+the attempt would fail. No image can leave the PC this way.
 
-Seule exception, déclenchée par toi : `autoriser(...)` ouvre, le temps d'un
-téléchargement, l'accès à quelques hôtes nommés (portraits publics des agents).
-Tout autre hôte reste bloqué, et l'accès se referme juste après.
+Single exception: `autoriser(...)` opens access to a few named hosts for the
+duration of a download (public agent portraits). Every other host stays
+blocked, and access closes right after.
 """
 
 from __future__ import annotations
@@ -18,13 +17,13 @@ from contextlib import contextmanager
 
 
 class ReseauBloque(OSError):
-    """Levée lorsqu'un code tente d'utiliser le réseau."""
+    """Raised when code tries to use the network."""
 
 
 _actif = False
 _MESSAGE = (
-    "VALORANT Agent Ready fonctionne hors ligne : "
-    "aucune connexion réseau n'est autorisée."
+    "VALORANT Agent Ready works offline: "
+    "no network connection is allowed."
 )
 _originaux: dict = {}
 _verrou = threading.Lock()
@@ -80,7 +79,7 @@ def _refuser(*_args, **_kwargs):
 
 
 def activer() -> None:
-    """Remplace les points d'entrée réseau de Python par un refus (sauf hôtes autorisés)."""
+    """Replaces Python's network entry points with a refusal (except allowed hosts)."""
     global _actif
     if _actif:
         return
@@ -93,7 +92,7 @@ def activer() -> None:
     )
     socket.socket.connect = _connect  # type: ignore[method-assign]
     socket.socket.connect_ex = _connect_ex  # type: ignore[method-assign]
-    socket.socket.sendto = _refuser  # type: ignore[method-assign]  (aucun UDP)
+    socket.socket.sendto = _refuser  # type: ignore[method-assign]  (no UDP)
     socket.create_connection = _create_connection  # type: ignore[assignment]
     socket.getaddrinfo = _getaddrinfo  # type: ignore[assignment]
     _actif = True
@@ -105,7 +104,7 @@ def est_actif() -> bool:
 
 @contextmanager
 def autoriser(*hotes: str):
-    """Ouvre l'accès à ces hôtes seulement, le temps du bloc `with`."""
+    """Opens access to these hosts only, for the duration of the `with` block."""
     noms = {_nom(h) for h in hotes}
     with _verrou:
         _hotes_autorises.update(noms)

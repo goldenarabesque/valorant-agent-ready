@@ -1,4 +1,4 @@
-"""Génère ressources/icone.ico et icone.png à partir de l'icône dessinée par l'application."""
+"""Generates ressources/icone.ico and icone.png from the icon drawn by the app."""
 import os, sys, io
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

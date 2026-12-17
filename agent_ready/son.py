@@ -1,4 +1,4 @@
-"""Petit carillon discret, généré localement (aucun fichier son téléchargé)."""
+"""Small, subtle chime generated locally (no sound file downloaded)."""
 
 from __future__ import annotations
 
@@ -41,5 +41,5 @@ def jouer_alerte() -> None:
             from PySide6.QtWidgets import QApplication
 
             QApplication.beep()
-    except Exception:  # noqa: BLE001 - un son raté ne doit jamais gêner
+    except Exception:  # noqa: BLE001 - a failed sound must never get in the way
         pass

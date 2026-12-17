@@ -1,4 +1,4 @@
-"""Écrans de test générés (aucune image du jeu) qui imitent la disposition des vrais écrans."""
+"""Generated test screens (no game images) that mimic the layout of the real screens."""
 
 from __future__ import annotations
 
@@ -74,13 +74,13 @@ def selection(graine=3, carte_teinte=(22, 30, 44), survol: str | None = None, bo
     rnd = random.Random(graine)
     img = _fond(graine, carte_teinte)
     d = ImageDraw.Draw(img)
-    # Bandeau du haut : minuteur et emplacements d'équipe
+    # Top band: timer and team slots
     d.rectangle((0, 0, L, 92), fill=(12, 16, 24))
     _centre(d, str(rnd.randint(40, 80)), 18, police(40))
     for i in range(5):
         d.rectangle((140 + i * 70, 20, 190 + i * 70, 70), outline=(90, 110, 130), width=2)
         d.rectangle((900 + i * 70, 20, 950 + i * 70, 70), outline=(130, 80, 90), width=2)
-    # Colonne gauche : joueurs de l'équipe
+    # Left column: team players
     noms_equipe = noms_equipe or []
     for i, joueur in enumerate(_JOUEURS):
         y = 130 + i * 78
@@ -134,7 +134,7 @@ def bureau(graine=5) -> np.ndarray:
 
 
 def chargement(graine=6) -> np.ndarray:
-    """Écran ambigu : beaucoup de noms d'agents mais ni bouton ni titre."""
+    """Ambiguous screen: many agent names but no button or title."""
     img = _fond(graine, (30, 30, 40))
     d = ImageDraw.Draw(img)
     for i, nom in enumerate(["JETT", "SOVA", "OMEN", "KILLJOY", "SKYE"]):

@@ -1,4 +1,4 @@
-"""Démarrage de l'application."""
+"""App startup."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from . import NOM_APP, garde_reseau
 
 
 def _reglages_windows() -> None:
-    """Priorité processeur basse (le jeu passe toujours avant) + identité propre dans la barre des tâches."""
+    """Low CPU priority (the game always comes first) + its own taskbar identity."""
     if sys.platform != "win32":
         return
     import ctypes
@@ -25,7 +25,7 @@ def _reglages_windows() -> None:
 
 
 def main() -> int:
-    # Toute tentative de connexion réseau échouera à partir d'ici.
+    # Any network connection attempt fails from here on.
     garde_reseau.activer()
     _reglages_windows()
 
@@ -48,8 +48,8 @@ def main() -> int:
     app.setFont(theme.police(10))
     app.setStyleSheet(theme.FEUILLE)
 
-    # Une seule instance : un deuxième lancement réaffiche la fenêtre existante.
-    # (QLocalServer = canal nommé local du système, pas une connexion réseau.)
+    # Single instance: launching it again brings back the existing window.
+    # (QLocalServer is a local named pipe, not a network connection.)
     nom_canal = "valorant-agent-ready-instance"
     sonde = QLocalSocket()
     sonde.connectToServer(nom_canal)

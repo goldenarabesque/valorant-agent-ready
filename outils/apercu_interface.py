@@ -1,4 +1,4 @@
-"""Rendu hors écran de l'interface (vérification visuelle pendant le développement)."""
+"""Offscreen render of the interface (visual check during development)."""
 import os, sys, tempfile
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 os.environ["APPDATA"] = os.environ["XDG_CONFIG_HOME"] = tempfile.mkdtemp()
@@ -21,9 +21,9 @@ app.setStyle("Fusion"); app.setFont(theme.police(10)); app.setStyleSheet(theme.F
 r = Reglages(); r.agent_prefere = "Jett"; r.detection_active = True; r.confidentialite_acceptee = True
 f = FenetrePrincipale(r, charger_agents(), charger_regles())
 f.resize(1060, 1020); f.liste.setFocus(); f.show()
-etats = [("attente", "File d'attente détectée."), ("match", "La sélection des agents devrait s'ouvrir."),
-         ("non_confirme", "Indices insuffisants : aucune alerte n'est envoyée."), ("selection", ""),
-         ("veille", "Reprise automatique dans 9:41"), ("desactivee", "Aucune capture n'est faite.")]
+etats = [("attente", "Queue detected."), ("match", "Agent select should open shortly."),
+         ("non_confirme", "Not enough clues: no alert is sent."), ("selection", ""),
+         ("veille", "Resumes automatically in 9:41"), ("desactivee", "Nothing is captured.")]
 def capturer():
     for code, detail in etats:
         f._sur_statut(code, detail); app.processEvents()

@@ -1,7 +1,7 @@
-"""Thread de détection : capture -> analyse -> machine à états -> signaux vers l'interface.
+"""Detection thread: capture -> analysis -> state machine -> signals to the UI.
 
-Chaque image capturée vit quelques centaines de millisecondes en mémoire
-vive, puis est libérée. Rien n'est écrit sur le disque, rien n'est envoyé.
+Each captured image lives a few hundred milliseconds in memory, then is
+released. Nothing is written to disk and nothing is sent.
 """
 
 from __future__ import annotations
@@ -30,15 +30,15 @@ class ConfigService:
 
 
 class ServiceDetection(QThread):
-    # code de statut, détail lisible
+    # status code, readable detail
     statut = Signal(str, str)
     # objet Analyse (pour le diagnostic)
     analyse_prete = Signal(object)
-    # une sélection d'agents vient d'être confirmée
+    # agent select has just been confirmed
     selection_ouverte = Signal()
-    # type d'écran, empreinte hexadécimale ("" si échec), message
+    # screen type, hex fingerprint ("" on failure), message
     empreinte_apprise = Signal(str, str, str)
-    # Analyse (ou None), message — résultat d'un test sur fichier image
+    # Analyse (or None), message — result of a test on an image file
     resultat_fichier = Signal(object, str)
 
     def __init__(self, regles: Regles, noms_agents: list[str], parent=None) -> None:
@@ -109,15 +109,15 @@ class ServiceDetection(QThread):
         if cfg.mode_capture == "ecran":
             ecrans = captureur.ecrans()
             if not ecrans:
-                return None, ("erreur", "Aucun écran trouvé.")
+                return None, ("erreur", "No screen found.")
             return ecrans[min(cfg.numero_ecran, len(ecrans)) - 1], None
         fenetre = trouver_fenetre_valorant()
         if fenetre is None:
-            return None, ("jeu_absent", "VALORANT n'est pas ouvert : rien n'est capturé.")
+            return None, ("jeu_absent", "VALORANT isn't open: nothing is captured.")
         if fenetre.reduite:
-            return None, ("jeu_masque", "VALORANT est réduit : rien n'est capturé.")
+            return None, ("jeu_masque", "VALORANT is minimized: nothing is captured.")
         if cfg.exiger_premier_plan and not fenetre.premier_plan:
-            return None, ("jeu_masque", "VALORANT n'est pas au premier plan : rien n'est capturé.")
+            return None, ("jeu_masque", "VALORANT isn't in the foreground: nothing is captured.")
         return {"left": fenetre.x, "top": fenetre.y, "width": fenetre.largeur, "height": fenetre.hauteur}, None
 
     def _traiter_demandes(self, captureur: Captureur, analyseur: AnalyseurEcran) -> None:
@@ -129,36 +129,36 @@ class ServiceDetection(QThread):
             if genre == "empreinte":
                 zone, raison = self._zone_capture(captureur, self._lire_config())
                 if zone is None:
-                    self.empreinte_apprise.emit(valeur, "", f"Impossible : {raison[1]}")
+                    self.empreinte_apprise.emit(valeur, "", f"Not possible: {raison[1]}")
                     continue
                 try:
                     image = captureur.capturer(zone)
                 except Exception as exc:  # noqa: BLE001
-                    self.empreinte_apprise.emit(valeur, "", f"Capture impossible : {exc}")
+                    self.empreinte_apprise.emit(valeur, "", f"Capture failed: {exc}")
                     continue
                 if est_noire(image):
                     self.empreinte_apprise.emit(
-                        valeur, "", "La capture est noire : passe VALORANT en « Plein écran fenêtré »."
+                        valeur, "", "The capture is black: switch VALORANT to Windowed Fullscreen."
                     )
                 else:
-                    self.empreinte_apprise.emit(valeur, emp.vers_hex(emp.calculer(image, valeur)), "Empreinte enregistrée.")
+                    self.empreinte_apprise.emit(valeur, emp.vers_hex(emp.calculer(image, valeur)), "Fingerprint saved.")
                 del image
             elif genre == "fichier":
                 try:
                     donnees = np.fromfile(valeur, dtype=np.uint8)
                     image = cv2.imdecode(donnees, cv2.IMREAD_COLOR)
                     if image is None:
-                        raise ValueError("format d'image non reconnu")
+                        raise ValueError("unrecognized image format")
                     image = reduire(image)
                     resultat = analyseur.analyser(image)
                     del image, donnees
                     self.resultat_fichier.emit(resultat, "")
                 except Exception as exc:  # noqa: BLE001
-                    self.resultat_fichier.emit(None, f"Analyse impossible : {exc}")
+                    self.resultat_fichier.emit(None, f"Analysis failed: {exc}")
 
     # -------------------------------------------------------------- boucle
-    def run(self) -> None:  # noqa: C901 - boucle principale volontairement linéaire
-        self._emettre("initialisation", "Chargement du moteur de lecture local…")
+    def run(self) -> None:  # noqa: C901 - main loop kept deliberately linear
+        self._emettre("initialisation", "Loading the local text engine…")
         moteur = None
         erreur_ocr = ""
         try:
@@ -186,15 +186,15 @@ class ServiceDetection(QThread):
 
                 if not cfg.actif:
                     machine.reinitialiser()
-                    self._emettre("desactivee", "Aucune capture n'est faite.")
+                    self._emettre("desactivee", "Nothing is captured.")
                     self._attendre(1.0)
                     continue
 
                 if moteur is None and not a_des_empreintes:
                     self._emettre(
                         "erreur",
-                        "Lecture de texte indisponible "
-                        f"({erreur_ocr}). Apprends une empreinte dans les outils avancés pour détecter sans OCR.",
+                        "Text recognition unavailable "
+                        f"({erreur_ocr}). Learn a fingerprint in Advanced tools to detect without OCR.",
                     )
                     self._attendre(2.0)
                     continue
@@ -204,7 +204,7 @@ class ServiceDetection(QThread):
                     veille = self._veille_jusqua
                 if veille > maintenant:
                     reste = int(veille - maintenant)
-                    self._emettre("veille", f"Reprise automatique dans {reste // 60}:{reste % 60:02d}")
+                    self._emettre("veille", f"Resumes automatically in {reste // 60}:{reste % 60:02d}")
                     self._attendre(1.0)
                     continue
 
@@ -220,9 +220,9 @@ class ServiceDetection(QThread):
                     noire = est_noire(image)
                     analyse = analyseur.analyser(image)
                     analyse.capture_noire = noire
-                    del image  # l'image n'existe plus nulle part
+                    del image  # the image no longer exists anywhere
                 except Exception as exc:  # noqa: BLE001
-                    self._emettre("erreur", f"Problème de capture : {exc}")
+                    self._emettre("erreur", f"Capture problem: {exc}")
                     self._attendre(2.0)
                     continue
 
@@ -239,19 +239,19 @@ class ServiceDetection(QThread):
                 if noire:
                     self._emettre(
                         "attente",
-                        "Capture noire : passe VALORANT en « Plein écran fenêtré » pour que la détection fonctionne.",
+                        "Black capture: switch VALORANT to Windowed Fullscreen so detection can work.",
                     )
                 elif transition.etat == Etat.SELECTION:
-                    self._emettre("selection", "Choisis ton agent toi-même dans VALORANT.")
+                    self._emettre("selection", "Pick your agent yourself in VALORANT.")
                 elif transition.etat == Etat.NON_CONFIRME:
-                    self._emettre("non_confirme", "Indices insuffisants : aucune alerte n'est envoyée.")
+                    self._emettre("non_confirme", "Not enough clues: no alert is sent.")
                 elif transition.etat == Etat.MATCH_TROUVE:
-                    self._emettre("match", "La sélection des agents devrait s'ouvrir.")
+                    self._emettre("match", "Agent select should open shortly.")
                 elif transition.file_attente:
-                    self._emettre("attente", "File d'attente détectée.")
+                    self._emettre("attente", "Queue detected.")
                 else:
-                    cible = "de la fenêtre VALORANT" if cfg.mode_capture == "fenetre" else "de l'écran choisi"
-                    self._emettre("attente", f"Analyse locale {cible}, environ une fois par seconde.")
+                    cible = "the VALORANT window" if cfg.mode_capture == "fenetre" else "the chosen screen"
+                    self._emettre("attente", f"Local analysis of {cible}, about once a second.")
 
                 rapide = transition.etat in (Etat.MATCH_TROUVE, Etat.NON_CONFIRME)
                 intervalle = 0.5 if rapide else 1.0

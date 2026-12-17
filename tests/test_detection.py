@@ -1,4 +1,4 @@
-"""Tests du moteur : lancer avec  python -m pytest -q  depuis le dossier du projet."""
+"""Engine tests: run  python -m pytest -q  from the project folder."""
 
 from __future__ import annotations
 
@@ -40,7 +40,7 @@ def analyseur(moteur, tmp_path_factory):
     return AnalyseurEcran(moteur, regles, noms)
 
 
-# --------------------------------------------------------- texte et règles
+# --------------------------------------------------------- text and rules
 def test_normalisation_et_confusions():
     assert jetons("Partie trouvée !") == ["PARTIE", "TROUVEE"]
     assert jetons("L0CK 1N") == ["LOCK", "IN"]
@@ -54,7 +54,7 @@ def test_pas_de_correspondance_au_milieu_d_un_mot():
     assert similarite_expression(jetons("MATCH FOUND"), jetons("MATCH FOUNO")) >= 0.85
 
 
-# -------------------------------------------------------------- écrans OCR
+# -------------------------------------------------------------- OCR screens
 def test_match_trouve(analyseur):
     a = analyseur.analyser(ecr.match_trouve())
     assert a.score_match >= SEUIL_CONFIRME, a.indices
@@ -96,7 +96,7 @@ def test_negatifs(analyseur, fabrique):
 
 
 def test_ecran_ambigu_donne_non_confirme(analyseur):
-    """Des noms d'agents sans bouton : indice faible -> jamais confirmé seul."""
+    """Agent names without a button: weak clue -> never confirmed on its own."""
     a = analyseur.analyser(ecr.chargement())
     assert SEUIL_INCERTAIN <= a.score_selection < SEUIL_CONFIRME, (a.textes, a.indices)
     machine = MachineEtats()
@@ -136,7 +136,7 @@ def test_detection_sans_ocr_par_empreinte(tmp_path):
     assert analyseur.analyser(ecr.match_trouve(graine=9)).score_match >= SEUIL_CONFIRME
 
 
-# --------------------------------------------------------- machine à états
+# --------------------------------------------------------- state machine
 def _a(sel=0.0, match=0.0, file=0.0) -> Analyse:
     return Analyse(score_match=match, score_selection=sel, score_file=file)
 
@@ -147,7 +147,7 @@ def test_sequence_complete():
     assert m.mettre_a_jour(_a(file=0.9), t).file_attente
     t += 1
     tr = m.mettre_a_jour(_a(match=0.9), t)
-    assert tr.etat == Etat.ATTENTE  # un seul cliché : pas encore confirmé
+    assert tr.etat == Etat.ATTENTE  # a single shot: not confirmed yet
     t += 0.5
     tr = m.mettre_a_jour(_a(match=0.9), t)
     assert tr.etat == Etat.MATCH_TROUVE and tr.evenements == ["match_trouve"]
@@ -159,7 +159,7 @@ def test_sequence_complete():
     t += 0.5
     tr = m.mettre_a_jour(_a(sel=0.95), t)
     assert tr.etat == Etat.SELECTION and tr.evenements == ["selection_ouverte"]
-    # Le bouton disparaît après le verrouillage mais il reste des indices : on reste en sélection.
+    # The button disappears after locking in but clues remain: stay in agent select.
     for _ in range(5):
         t += 1
         tr = m.mettre_a_jour(_a(sel=0.5), t)
@@ -185,14 +185,14 @@ def test_anti_repetition():
     for t in range(2, 6):
         m.mettre_a_jour(_a(), t)
     ev = m.mettre_a_jour(_a(sel=0.9), 10).evenements + m.mettre_a_jour(_a(sel=0.9), 11).evenements
-    assert ev == []  # trop tôt : pas de deuxième alerte
+    assert ev == []  # too soon: no second alert
     for t in range(12, 16):
         m.mettre_a_jour(_a(), t)
     ev = m.mettre_a_jour(_a(sel=0.9), 200).evenements + m.mettre_a_jour(_a(sel=0.9), 201).evenements
     assert ev == ["selection_ouverte"]
 
 
-# ------------------------------------------------------- réglages et agents
+# ------------------------------------------------------- settings and agents
 def test_reglages_robustes(tmp_path):
     chemin = tmp_path / "reglages.json"
     chemin.write_text("{ ceci n'est pas du json", encoding="utf-8")
@@ -222,7 +222,7 @@ def test_agents_et_ajout_perso(tmp_path):
     assert "nouvelle" in cles and "iso" not in cles and cle_agent("KAY/O") == "kayo"
 
 
-# ------------------------------------------------------------- garde réseau
+# ------------------------------------------------------------- network guard
 def test_garde_reseau_bloque_tout():
     garde_reseau.activer()
     with pytest.raises(garde_reseau.ReseauBloque):

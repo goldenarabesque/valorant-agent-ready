@@ -1,8 +1,8 @@
-"""Direction artistique « Protocole » : interface d'opérateur tactique.
+""""Protocole" art direction: a tactical operator interface.
 
-- Encre marine + rouge signal + crème os, vert de confirmation, ambre pour l'incertain.
-- Aucun arrondi : coins chanfreinés, filets fins, crochets de visée, hachures.
-- Typographie condensée en majuscules espacées (Bahnschrift, incluse dans Windows).
+- Navy ink + signal red + bone cream, green for confirmed, amber for uncertain.
+- No rounded corners: chamfered corners, thin rules, targeting brackets, hatching.
+- Condensed, letter-spaced uppercase type (Bahnschrift, built into Windows).
 """
 
 from __future__ import annotations
@@ -11,22 +11,22 @@ from PySide6.QtCore import QPointF, QRectF
 from PySide6.QtGui import QColor, QFont, QPainterPath
 
 # ---------------------------------------------------------------- palette
-ENCRE = "#0A1016"          # fond de la fenêtre
-NUIT = "#0F1923"           # panneaux
-NUIT_2 = "#15222E"         # survol, éléments en relief
-CHAMP = "#09121A"          # champs de saisie
-TRAIT = "#213140"          # filets
+ENCRE = "#0A1016"          # window background
+NUIT = "#0F1923"           # panels
+NUIT_2 = "#15222E"         # hover, raised elements
+CHAMP = "#09121A"          # input fields
+TRAIT = "#213140"          # rules
 TRAIT_FORT = "#364A5C"
-CREME = "#ECE8E1"          # texte principal
-GRIS = "#8E99A4"           # texte secondaire
+CREME = "#ECE8E1"          # main text
+GRIS = "#8E99A4"           # secondary text
 GRIS_FAIBLE = "#56636F"
-ROUGE = "#FF4655"          # rouge signal
+ROUGE = "#FF4655"          # signal red
 ROUGE_SOMBRE = "#BD3944"
-VERT = "#1FD8A4"           # confirmé
-AMBRE = "#F2B33D"          # match trouvé / incertain
-ACIER = "#6CB4EE"          # en attente
+VERT = "#1FD8A4"           # confirmed
+AMBRE = "#F2B33D"          # match found / uncertain
+ACIER = "#6CB4EE"          # waiting
 
-# Alias utilisés dans le reste du code
+# Aliases used in the rest of the code
 FOND, SURFACE, SURFACE_2 = ENCRE, NUIT, NUIT_2
 BORDURE, BORDURE_FORTE = TRAIT, TRAIT_FORT
 TEXTE, TEXTE_DOUX, TEXTE_FAIBLE = CREME, GRIS, GRIS_FAIBLE
@@ -69,7 +69,7 @@ def melange(a: str | QColor, b: str | QColor, t: float) -> QColor:
 
 
 def chanfrein(r: QRectF, c: float, coins: str = "hd bg") -> QPainterPath:
-    """Rectangle aux coins coupés. coins : hg (haut gauche), hd, bd, bg."""
+    """Rectangle with cut corners. coins: hg (top left), hd, bd, bg."""
     hg, hd, bd, bg = ("hg" in coins) * c, ("hd" in coins) * c, ("bd" in coins) * c, ("bg" in coins) * c
     p = QPainterPath(QPointF(r.left() + hg, r.top()))
     p.lineTo(r.right() - hd, r.top())

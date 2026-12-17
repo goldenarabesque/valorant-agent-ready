@@ -1,12 +1,12 @@
-"""Test de bout en bout : vraie capture d'écran + OCR + machine à états + signaux Qt.
+"""End-to-end test: real screen capture + OCR + state machine + Qt signals.
 
-Affiche en plein écran une suite d'écrans synthétiques (file d'attente -> match
-trouvé -> sélection -> partie) et vérifie que le service :
-  - passe par « Match trouvé » puis « Sélection détectée » ;
-  - émet UNE seule alerte de sélection ;
-  - n'écrit aucun fichier.
-Lancement (Linux) : xvfb-run -s "-screen 0 1280x720x24" python -m tests.bout_en_bout
-Lancement (Windows) : python -m tests.bout_en_bout   (l'écran principal est utilisé)
+Shows a sequence of synthetic screens full screen (queue -> match found ->
+agent select -> match) and checks that the service:
+  - goes through "Match found", then "Agent select detected";
+  - sends ONE agent select alert;
+  - writes no file.
+Run (Linux): xvfb-run -s "-screen 0 1280x720x24" python -m tests.bout_en_bout
+Run (Windows): python -m tests.bout_en_bout   (uses the primary screen)
 """
 
 from __future__ import annotations
@@ -29,10 +29,10 @@ from agent_ready.detecteur import charger_regles  # noqa: E402
 from agent_ready.service import ServiceDetection  # noqa: E402
 from tests import ecrans_synthetiques as ecr  # noqa: E402
 
-# Certaines versions d'OpenCV (non « headless ») imposent leurs propres greffons Qt : on les ignore.
+# Some OpenCV builds (non-headless) force their own Qt plugins: ignore them.
 os.environ.pop("QT_QPA_PLATFORM_PLUGIN_PATH", None)
 
-SCENARIO = [  # (écran, durée en secondes)
+SCENARIO = [  # (screen, duration in seconds)
     (ecr.lobby(), 4),
     (ecr.match_trouve(), 3),
     (ecr.selection(survol="Jett"), 6),
@@ -77,33 +77,33 @@ def main() -> int:
         ecran.setPixmap(vers_pixmap(image))
         QTimer.singleShot(duree * 1000, suivant)
 
-    # Laisse la fenêtre s'afficher avant de lancer la détection.
+    # Let the window show before starting detection.
     QTimer.singleShot(800, lambda: (suivant(), service.start()))
     app.exec()
 
     for t, c, d in statuts:
         print(f"{t:5.1f}s  {c:13s} {d}")
-    print("Alertes de sélection :", [f"{t:.1f}s" for t in alertes])
+    print("Agent select alerts:", [f"{t:.1f}s" for t in alertes])
     codes = [c for _, c, _ in statuts]
     nouveaux = {f for f in dossier.rglob("*") if f.is_file()} - avant
     ok = True
     for attendu in ("match", "selection"):
         if attendu not in codes:
-            print(f"ÉCHEC : statut « {attendu} » jamais atteint")
+            print(f"FAIL: status '{attendu}' never reached")
             ok = False
     if "match" in codes and "selection" in codes and codes.index("match") > codes.index("selection"):
-        print("ÉCHEC : ordre des états incorrect")
+        print("FAIL: wrong state order")
         ok = False
     if len(alertes) != 1:
-        print(f"ÉCHEC : {len(alertes)} alerte(s) au lieu d'une")
+        print(f"FAIL: {len(alertes)} alert(s) instead of one")
         ok = False
     if codes and codes[-1] not in ("attente",):
-        print(f"ÉCHEC : état final {codes[-1]} au lieu de « attente »")
+        print(f"FAIL: final state {codes[-1]} instead of 'attente'")
         ok = False
     if nouveaux:
-        print("ÉCHEC : fichiers créés :", nouveaux)
+        print("FAIL: files created:", nouveaux)
         ok = False
-    print("RÉSULTAT :", "OK" if ok else "ÉCHEC")
+    print("RESULT:", "OK" if ok else "FAIL")
     return 0 if ok else 1
 
 

@@ -1,4 +1,4 @@
-"""Fenêtre principale."""
+"""Main window."""
 
 from __future__ import annotations
 
@@ -52,32 +52,32 @@ from .widgets import (
 )
 
 LIBELLES_COINS = {
-    "haut-droite": "En haut à droite",
-    "haut-gauche": "En haut à gauche",
-    "bas-droite": "En bas à droite",
-    "bas-gauche": "En bas à gauche",
+    "haut-droite": "Top right",
+    "haut-gauche": "Top left",
+    "bas-droite": "Bottom right",
+    "bas-gauche": "Bottom left",
 }
 
-# code de statut -> (titre, couleur, étape active, incertain)
+# status code -> (title, color, active step, uncertain)
 STATUTS = {
-    "desactivee": ("Détection désactivée", theme.TEXTE_DOUX, -1, False),
-    "initialisation": ("Préparation…", theme.INFO, 0, False),
+    "desactivee": ("Detection off", theme.TEXTE_DOUX, -1, False),
+    "initialisation": ("Starting…", theme.INFO, 0, False),
     "jeu_absent": ("En attente", theme.INFO, 0, False),
     "jeu_masque": ("En attente", theme.INFO, 0, False),
     "attente": ("En attente", theme.INFO, 0, False),
-    "veille": ("En veille", theme.TEXTE_DOUX, -1, False),
-    "match": ("Match trouvé", theme.ALERTE, 1, False),
-    "non_confirme": ("Écran de sélection non confirmé", theme.ALERTE, 2, True),
-    "selection": ("Sélection détectée", theme.SUCCES, 2, False),
-    "erreur": ("Détection en difficulté", theme.ROUGE, -1, False),
+    "veille": ("Sleeping", theme.TEXTE_DOUX, -1, False),
+    "match": ("Match found", theme.ALERTE, 1, False),
+    "non_confirme": ("Agent select not confirmed", theme.ALERTE, 2, True),
+    "selection": ("Agent select detected", theme.SUCCES, 2, False),
+    "erreur": ("Detection issue", theme.ROUGE, -1, False),
 }
 
 
 class TelechargementPortraits(QThread):
-    """Télécharge les portraits dans un fil séparé (l'interface reste fluide)."""
+    """Downloads the portraits on a separate thread (keeps the UI responsive)."""
 
     progression = Signal(int, int, str)
-    fini = Signal(object, str)  # Resultat ou None, message d'erreur
+    fini = Signal(object, str)  # Resultat or None, error message
 
     def __init__(self, agents_connus: set[str], parent=None) -> None:
         super().__init__(parent)
@@ -87,8 +87,8 @@ class TelechargementPortraits(QThread):
         try:
             resultat = portraits.telecharger(self._agents_connus, lambda i, n, nom: self.progression.emit(i, n, nom))
             self.fini.emit(resultat, "")
-        except Exception as exc:  # noqa: BLE001 - message lisible pour l'utilisateur
-            self.fini.emit(None, f"{type(exc).__name__} : {exc}")
+        except Exception as exc:  # noqa: BLE001 - readable message for the user
+            self.fini.emit(None, f"{type(exc).__name__}: {exc}")
 
 
 class FenetrePrincipale(QMainWindow):
@@ -125,7 +125,7 @@ class FenetrePrincipale(QMainWindow):
         self.service.statut.connect(self._sur_statut)
         self.service.selection_ouverte.connect(self._sur_selection)
 
-    # ================================================================ construction
+    # ================================================================ layout
     def _construire(self) -> None:
         racine = FondTactique()
         self.setCentralWidget(racine)
@@ -133,7 +133,7 @@ class FenetrePrincipale(QMainWindow):
         boite.setContentsMargins(24, 20, 24, 16)
         boite.setSpacing(16)
 
-        # ---- en-tête
+        # ---- header
         entete = QHBoxLayout()
         entete.setSpacing(14)
         logo = QLabel()
@@ -141,22 +141,22 @@ class FenetrePrincipale(QMainWindow):
         entete.addWidget(logo)
         titres = QVBoxLayout()
         titres.setSpacing(0)
-        surtitre = QLabel("VALORANT  //  ASSISTANT DE SÉLECTION")
+        surtitre = QLabel("VALORANT  //  AGENT SELECT ASSISTANT")
         surtitre.setFont(theme.police(8.6, 800, titre=True, espacement=2.4))
         surtitre.setStyleSheet(f"color: {theme.ROUGE};")
         titres.addWidget(surtitre)
         titre = QLabel("AGENT READY")
         titre.setFont(theme.police(25, 800, titre=True, espacement=1.5))
         titres.addWidget(titre)
-        sous_titre = QLabel("Assistant informatif — c'est toi qui sélectionnes ton agent dans le jeu.")
+        sous_titre = QLabel("Informational assistant — you always pick your agent yourself in the game.")
         sous_titre.setObjectName("aide")
         titres.addWidget(sous_titre)
         entete.addLayout(titres)
         entete.addStretch(1)
-        badge = Balise("100 % LOCAL", "AUCUNE CAPTURE N'EST ENVOYÉE")
+        badge = Balise("100% LOCAL", "NO CAPTURE EVER LEAVES YOUR PC")
         badge.setToolTip(
-            "Les captures sont analysées en mémoire puis effacées, sans jamais quitter ton PC.\n"
-            "Seul accès réseau : les portraits publics des agents (valorant-api.com), désactivable."
+            "Captures are analyzed in memory and discarded; they never leave your PC.\n"
+            "Only network access: the public agent portraits (valorant-api.com), can be turned off."
         )
         entete.addWidget(badge, 0, Qt.AlignVCenter)
         boite.addLayout(entete)
@@ -167,38 +167,38 @@ class FenetrePrincipale(QMainWindow):
         corps.addWidget(self._construire_colonne_reglages(), 10)
         boite.addLayout(corps, 1)
 
-        # ---- pied de page
+        # ---- footer
         pied = QHBoxLayout()
-        lien_conf = QPushButton("CONFIDENTIALITÉ")
+        lien_conf = QPushButton("PRIVACY")
         lien_conf.setObjectName("lien")
         lien_conf.setCursor(Qt.PointingHandCursor)
         lien_conf.clicked.connect(lambda: DialogueConfidentialite(self).exec())
         pied.addWidget(lien_conf)
-        lien_avance = QPushButton("OUTILS AVANCÉS")
+        lien_avance = QPushButton("ADVANCED TOOLS")
         lien_avance.setObjectName("lien")
         lien_avance.setCursor(Qt.PointingHandCursor)
         lien_avance.clicked.connect(self._ouvrir_avance)
         pied.addWidget(lien_avance)
-        version = QLabel(f"V{__version__}  ·  PROJET NON OFFICIEL")
+        version = QLabel(f"V{__version__}  ·  UNOFFICIAL PROJECT")
         version.setToolTip(portraits.MENTION_RIOT)
         version.setFont(theme.police(7.8, 600, titre=True, espacement=1.0))
         version.setObjectName("faible")
         pied.addWidget(version)
         pied.addStretch(1)
-        tester = BoutonTactique("Tester l'alerte", "secondaire")
-        tester.setToolTip("Affiche un aperçu de la notification, de la fiche et du son.")
+        tester = BoutonTactique("Test alert", "secondaire")
+        tester.setToolTip("Shows a preview of the notification, the card and the chime.")
         tester.clicked.connect(lambda: self._alerter(apercu=True))
         pied.addWidget(tester)
-        quitter = BoutonTactique("Quitter complètement", "danger")
-        quitter.setToolTip("Arrête la détection et ferme l'application (y compris l'icône près de l'horloge).")
+        quitter = BoutonTactique("Quit completely", "danger")
+        quitter.setToolTip("Stops detection and closes the app (including the icon next to the clock).")
         quitter.clicked.connect(self.quitter)
         pied.addWidget(quitter)
         boite.addLayout(pied)
 
     def _construire_colonne_agents(self) -> QWidget:
-        cadre, b = carte("Ton agent préféré", "01")
+        cadre, b = carte("Your favorite agent", "01")
         self.recherche = QLineEdit()
-        self.recherche.setPlaceholderText("Rechercher un agent…")
+        self.recherche.setPlaceholderText("Search agents…")
         self.recherche.setClearButtonEnabled(True)
         self.recherche.textChanged.connect(self._filtrer)
         b.addWidget(self.recherche)
@@ -207,7 +207,7 @@ class FenetrePrincipale(QMainWindow):
         puces.setSpacing(0)
         self.groupe_roles = QButtonGroup(self)
         self.groupe_roles.setExclusive(True)
-        for i, (code, libelle) in enumerate([("", "Tous")] + [(r, ROLES_PLURIEL[r]) for r in ROLES]):
+        for i, (code, libelle) in enumerate([("", "All")] + [(r, ROLES_PLURIEL[r]) for r in ROLES]):
             bouton = QPushButton(libelle.upper())
             bouton.setObjectName("onglet")
             bouton.setCheckable(True)
@@ -242,16 +242,16 @@ class FenetrePrincipale(QMainWindow):
         self.liste.currentItemChanged.connect(self._sur_agent_choisi)
         b.addWidget(self.liste, 1)
 
-        # Bandeau : portraits officiels non installés
+        # Banner: official portraits not installed
         self.bandeau_portraits = QWidget()
         ligne_bp = QHBoxLayout(self.bandeau_portraits)
         ligne_bp.setContentsMargins(0, 0, 0, 0)
         ligne_bp.setSpacing(10)
-        self.lbl_portraits = QLabel("Portraits officiels des agents non installés.")
+        self.lbl_portraits = QLabel("Official agent portraits aren't installed.")
         self.lbl_portraits.setObjectName("aide")
         self.lbl_portraits.setWordWrap(True)
         ligne_bp.addWidget(self.lbl_portraits, 1)
-        self.btn_portraits = BoutonTactique("Afficher les portraits", "primaire")
+        self.btn_portraits = BoutonTactique("Get portraits", "primaire")
         self.btn_portraits.clicked.connect(self.telecharger_portraits)
         ligne_bp.addWidget(self.btn_portraits)
         self.bandeau_portraits.setVisible(portraits.portraits_installes() == 0 and not self.reglages.portraits_auto)
@@ -267,8 +267,8 @@ class FenetrePrincipale(QMainWindow):
         colonne.setContentsMargins(0, 0, 8, 0)
         colonne.setSpacing(14)
 
-        # ---- état
-        c, b = carte("État de la détection", "02")
+        # ---- status
+        c, b = carte("Detection status", "02")
         ligne_etat = QHBoxLayout()
         ligne_etat.setSpacing(10)
         self.led = Led(10)
@@ -283,53 +283,53 @@ class FenetrePrincipale(QMainWindow):
         b.addWidget(self.lbl_detail)
         self.etapes = EtapesEtat()
         b.addWidget(self.etapes)
-        self.btn_reprendre = BoutonTactique("Reprendre maintenant", "primaire")
+        self.btn_reprendre = BoutonTactique("Resume now", "primaire")
         self.btn_reprendre.clicked.connect(self.service.reprendre)
         self.btn_reprendre.hide()
         b.addWidget(self.btn_reprendre, 0, Qt.AlignLeft)
         colonne.addWidget(c)
 
-        # ---- détection
-        c, b = carte("Détection", "03")
+        # ---- detection
+        c, b = carte("Detection", "03")
         self.int_detection = Interrupteur()
         self.int_detection.toggled.connect(self._basculer_detection)
         b.addWidget(LigneReglage(
-            "Détection d'écran",
-            "Analyse locale de la fenêtre VALORANT, environ une fois par seconde.",
+            "Screen detection",
+            "Local analysis of the VALORANT window, about once a second.",
             self.int_detection,
         ))
         b.addWidget(separateur())
         self.int_premier_plan = Interrupteur(petit=True)
         self.int_premier_plan.toggled.connect(self._changer_premier_plan)
         b.addWidget(LigneReglage(
-            "Seulement si VALORANT est au premier plan",
-            "Rien n'est capturé quand tu es sur une autre fenêtre. Désactive-le si le jeu est sur un 2e écran.",
+            "Only when VALORANT is in the foreground",
+            "Nothing is captured while you're in another window. Turn it off if the game is on a second screen.",
             self.int_premier_plan,
         ))
         self.combo_veille = QComboBox()
         for minutes in VEILLES:
-            self.combo_veille.addItem("Aucune" if minutes == 0 else f"{minutes} min", minutes)
+            self.combo_veille.addItem("Off" if minutes == 0 else f"{minutes} min", minutes)
         self.combo_veille.currentIndexChanged.connect(self._changer_veille)
         b.addWidget(LigneReglage(
-            "Veille après la sélection",
-            "Pause pendant la partie pour laisser le processeur au jeu.",
+            "Sleep after agent select",
+            "Pauses during the match to leave the CPU to the game.",
             self.combo_veille,
         ))
         colonne.addWidget(c)
 
-        # ---- alertes
-        c, b = carte("Alertes", "04")
+        # ---- alerts
+        c, b = carte("Alerts", "04")
         self.int_notifications = Interrupteur()
         self.int_notifications.toggled.connect(self._changer_notifications)
         b.addWidget(LigneReglage(
-            "Afficher les notifications",
-            "Quand la sélection des agents est confirmée (une seule fois par sélection).",
+            "Show notifications",
+            "When agent select is confirmed (once per agent select).",
             self.int_notifications,
         ))
         b.addWidget(separateur())
         self.int_windows = Interrupteur(petit=True)
         self.int_windows.toggled.connect(lambda v: self._changer("notif_windows", v))
-        self.ligne_windows = LigneReglage("Notification Windows", "", self.int_windows, retrait=6)
+        self.ligne_windows = LigneReglage("Windows notification", "", self.int_windows, retrait=6)
         b.addWidget(self.ligne_windows)
 
         self.int_fiche = Interrupteur(petit=True)
@@ -347,26 +347,26 @@ class FenetrePrincipale(QMainWindow):
         ligne_fiche.addWidget(self.combo_coin)
         ligne_fiche.addWidget(self.int_fiche)
         self.ligne_fiche = LigneReglage(
-            "Fiche de l'agent", "Petite, ne prend pas le focus, laisse passer les clics.", groupe_fiche, retrait=6
+            "Agent card", "Small, never takes focus, lets clicks through.", groupe_fiche, retrait=6
         )
         b.addWidget(self.ligne_fiche)
 
         self.int_son = Interrupteur(petit=True)
         self.int_son.toggled.connect(lambda v: self._changer("son", v))
-        self.ligne_son = LigneReglage("Son discret", "", self.int_son, retrait=6)
+        self.ligne_son = LigneReglage("Subtle chime", "", self.int_son, retrait=6)
         b.addWidget(self.ligne_son)
         colonne.addWidget(c)
 
-        # ---- fenêtre
-        c, b = carte("Comportement de la fenêtre", "05")
-        self.radio_normale = QRadioButton("Ouverte normalement")
-        self.radio_reduite = QRadioButton("Réduite dans la barre des tâches")
+        # ---- window
+        c, b = carte("Window behavior", "05")
+        self.radio_normale = QRadioButton("Open normally")
+        self.radio_reduite = QRadioButton("Minimized to the taskbar")
         groupe = QButtonGroup(self)
         groupe.addButton(self.radio_normale)
         groupe.addButton(self.radio_reduite)
         for radio, aide in (
-            (self.radio_normale, "S'affiche au lancement. Le bouton ✕ ferme l'application."),
-            (self.radio_reduite, "Démarre réduite. Le bouton ✕ la réduit et la détection continue."),
+            (self.radio_normale, "Shows at launch. The ✕ button closes the app."),
+            (self.radio_reduite, "Starts minimized. The ✕ button minimizes it and detection keeps running."),
         ):
             b.addWidget(radio)
             texte = QLabel(aide)
@@ -389,25 +389,25 @@ class FenetrePrincipale(QMainWindow):
         self.tray = QSystemTrayIcon(icone_app(), self)
         self.tray.setToolTip(NOM_APP)
         menu = QMenu(self)
-        afficher = QAction("Afficher la fenêtre", self)
+        afficher = QAction("Show window", self)
         afficher.triggered.connect(self.afficher_premier_plan)
         menu.addAction(afficher)
         menu.addSeparator()
-        self.action_detection = QAction("Détection d'écran", self, checkable=True)
+        self.action_detection = QAction("Screen detection", self, checkable=True)
         self.action_detection.triggered.connect(self._detection_depuis_menu)
         menu.addAction(self.action_detection)
         self.action_notifications = QAction("Notifications", self, checkable=True)
         self.action_notifications.triggered.connect(self.int_notifications.setChecked)
         menu.addAction(self.action_notifications)
         menu.addSeparator()
-        quitter = QAction("Quitter complètement", self)
+        quitter = QAction("Quit completely", self)
         quitter.triggered.connect(self.quitter)
         menu.addAction(quitter)
         self.tray.setContextMenu(menu)
         self.tray.activated.connect(self._sur_clic_tray)
         self.tray.show()
 
-    # ================================================================ réglages
+    # ================================================================ settings
     def _appliquer_reglages(self) -> None:
         r = self.reglages
         self.int_detection.definir(r.detection_active)
@@ -456,7 +456,7 @@ class FenetrePrincipale(QMainWindow):
         try:
             self.reglages.enregistrer()
         except OSError as exc:
-            self.lbl_detail.setText(f"Impossible d'enregistrer les réglages : {exc}")
+            self.lbl_detail.setText(f"Couldn't save settings: {exc}")
 
     def _changer(self, nom: str, valeur) -> None:
         setattr(self.reglages, nom, valeur)
@@ -472,7 +472,7 @@ class FenetrePrincipale(QMainWindow):
             veille_minutes=r.veille_minutes,
         )
 
-    # ================================================================ démarrage / arrêt
+    # ================================================================ startup / shutdown
     def demarrer(self) -> None:
         self.service.configurer(**self._config_service())
         self.service.definir_empreintes(self.reglages.empreintes)
@@ -487,7 +487,7 @@ class FenetrePrincipale(QMainWindow):
     def _portraits_au_demarrage(self) -> None:
         installes = portraits.portraits_installes()
         if portraits.doit_telecharger(self.reglages.portraits_auto, installes, self.reglages.portraits_maj):
-            # Premier lancement : on montre la progression. Mise à jour hebdomadaire : en silence.
+            # First launch: show progress. Weekly refresh: silent.
             self._lancer_telechargement(silencieux=installes > 0)
 
     def afficher_premier_plan(self) -> None:
@@ -517,7 +517,7 @@ class FenetrePrincipale(QMainWindow):
         else:
             self.quitter()
 
-    # ================================================================ réactions
+    # ================================================================ handlers
     def agent_courant(self) -> Agent | None:
         return trouver_agent(self.agents, self.reglages.agent_prefere)
 
@@ -604,7 +604,7 @@ class FenetrePrincipale(QMainWindow):
         self._planifier_sauvegarde()
 
     def telecharger_portraits(self) -> None:
-        """Téléchargement manuel (bouton). Confirmation seulement si le mode automatique est coupé."""
+        """Manual download (button). Asks first only when automatic mode is off."""
         if self._telechargement is not None and self._telechargement.isRunning():
             return
         if not self.reglages.portraits_auto and DialoguePortraits(self).exec() != QDialog.Accepted:
@@ -624,11 +624,11 @@ class FenetrePrincipale(QMainWindow):
         if not silencieux:
             self.bandeau_portraits.show()
             self.btn_portraits.hide()
-            self.lbl_portraits.setText("Installation des portraits des agents…")
+            self.lbl_portraits.setText("Installing agent portraits…")
         self._telechargement = TelechargementPortraits({a.cle for a in self.agents}, self)
         if not silencieux:
             self._telechargement.progression.connect(
-                lambda i, n, nom: self.lbl_portraits.setText(f"Installation des portraits des agents — {i}/{n}")
+                lambda i, n, nom: self.lbl_portraits.setText(f"Installing agent portraits — {i}/{n}")
             )
         self._telechargement.fini.connect(self._portraits_termines)
         self._telechargement.start()
@@ -637,12 +637,12 @@ class FenetrePrincipale(QMainWindow):
         silencieux = self._telechargement_silencieux
         if resultat is None or resultat.telecharges == 0:
             if silencieux and portraits.portraits_installes() > 0:
-                return  # mise à jour ratée (hors ligne ?) : les portraits actuels restent
-            self.btn_portraits.setText("Réessayer")
+                return  # refresh failed (offline?): keep the current portraits
+            self.btn_portraits.setText("Retry")
             self.btn_portraits.show()
             self.bandeau_portraits.show()
             self.lbl_portraits.setText(
-                "Portraits non installés : pas de connexion à valorant-api.com. Les icônes à initiales restent affichées."
+                "Portraits not installed: couldn't reach valorant-api.com. The initials icons stay in place."
             )
             return
         self.reglages.portraits_maj = date.today().isoformat()
@@ -655,13 +655,13 @@ class FenetrePrincipale(QMainWindow):
             self.bandeau_portraits.show()
             self.btn_portraits.hide()
             self.lbl_portraits.setText(
-                f"Nouveaux agents disponibles au prochain lancement : {', '.join(resultat.nouveaux_agents)}."
+                f"New agents available at next launch: {', '.join(resultat.nouveaux_agents)}."
             )
         elif not silencieux:
-            self.lbl_portraits.setText(f"{resultat.telecharges} portraits installés.")
+            self.lbl_portraits.setText(f"{resultat.telecharges} portraits installed.")
             QTimer.singleShot(3500, self.bandeau_portraits.hide)
         if premiere_fois and self.tray and self.reglages.notifications:
-            self.tray.showMessage(NOM_APP, "Portraits des agents installés.", icone_app(), 3000)
+            self.tray.showMessage(NOM_APP, "Agent portraits installed.", icone_app(), 3000)
 
     def _ouvrir_avance(self) -> None:
         if self._avance is None:
@@ -677,14 +677,14 @@ class FenetrePrincipale(QMainWindow):
             else:
                 self.afficher_premier_plan()
 
-    # ================================================================ statut et alertes
+    # ================================================================ status and alerts
     def _sur_statut(self, code: str, detail: str) -> None:
         self._statut = (code, detail)
         titre, couleur, etape, incertain = STATUTS.get(code, STATUTS["attente"])
         if code == "selection":
             agent = self.agent_courant()
             if agent:
-                detail = f"Ton agent préféré : {agent.nom}. Sélectionne-le toi-même dans VALORANT."
+                detail = f"Your favorite agent: {agent.nom}. Pick them yourself in VALORANT."
         self.lbl_etat.setText(titre.upper())
         self.lbl_etat.setStyleSheet(f"color: {couleur};")
         self.led.definir(couleur)
@@ -704,13 +704,13 @@ class FenetrePrincipale(QMainWindow):
         r = self.reglages
         if not r.notifications:
             if apercu:
-                self.lbl_detail.setText("Les notifications sont désactivées : active-les pour voir l'aperçu.")
+                self.lbl_detail.setText("Notifications are off: turn them on to see the preview.")
             return
-        message = f"Sélection ouverte — ton agent préféré est {agent.nom}"
+        message = f"Agent select is open — your favorite agent is {agent.nom}"
         if r.notif_windows and self.tray:
-            titre = "Aperçu de l'alerte" if apercu else NOM_APP
+            titre = "Alert preview" if apercu else NOM_APP
             self.tray.showMessage(titre, message, QIcon(pixmap_agent(agent, 64, 2.0)), 6000)
         if r.fiche_agent:
-            self.fiche.afficher(agent, r.coin_fiche, titre="APERÇU DE L'ALERTE" if apercu else "SÉLECTION OUVERTE")
+            self.fiche.afficher(agent, r.coin_fiche, titre="ALERT PREVIEW" if apercu else "AGENT SELECT OPEN")
         if r.son:
             jouer_alerte()

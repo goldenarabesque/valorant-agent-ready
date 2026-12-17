@@ -1,10 +1,10 @@
-"""Analyse d'une image et machine à états.
+"""Image analysis and state machine.
 
-1. `AnalyseurEcran.analyser(image)` renvoie trois scores entre 0 et 1 :
-   match trouvé, sélection des agents, file d'attente.
-2. `MachineEtats` lisse ces scores dans le temps : une sélection n'est
-   confirmée qu'après plusieurs analyses positives consécutives.
-   En cas de doute, l'état est « non confirmé » et aucune alerte n'est émise.
+1. `AnalyseurEcran.analyser(image)` returns three scores between 0 and 1:
+   match found, agent select, queue.
+2. `MachineEtats` smooths these scores over time: agent select is only
+   confirmed after several positive analyses in a row.
+   When in doubt, the state is "not confirmed" and no alert is sent.
 """
 
 from __future__ import annotations
@@ -26,23 +26,23 @@ from .ocr import BlocTexte
 
 DOSSIER_DONNEES = Path(__file__).resolve().parent / "donnees"
 
-SEUIL_CONFIRME = 0.75      # score à atteindre pour confirmer un écran
-SEUIL_INCERTAIN = 0.40     # en dessous : rien ; entre les deux : « non confirmé »
+SEUIL_CONFIRME = 0.75      # score needed to confirm a screen
+SEUIL_INCERTAIN = 0.40     # below: nothing; in between: "not confirmed"
 CONFIRMATIONS_SELECTION = 2
 CONFIRMATIONS_MATCH = 2
 ABSENCES_FIN_SELECTION = 4
-DUREE_MAINTIEN_MATCH = 30.0   # secondes pendant lesquelles « Match trouvé » reste affiché
-ANTI_REPETITION = 90.0        # secondes minimum entre deux alertes de sélection
+DUREE_MAINTIEN_MATCH = 30.0   # seconds that "Match found" stays shown
+ANTI_REPETITION = 90.0        # minimum seconds between two agent select alerts
 SIMILARITE_MIN = 0.80
 
 # --------------------------------------------------------------------------
-# Texte
+# Text
 # --------------------------------------------------------------------------
 _CONFUSIONS_OCR = str.maketrans({"0": "O", "1": "I", "5": "S", "8": "B"})
 
 
 def normaliser(texte: str) -> str:
-    """Majuscules, sans accents ni ponctuation : « Partie trouvée ! » -> « PARTIE TROUVEE »."""
+    """Uppercase, no accents or punctuation: "Partie trouvée !" -> "PARTIE TROUVEE"."""
     t = unicodedata.normalize("NFKD", texte)
     t = "".join(c for c in t if not unicodedata.combining(c))
     t = t.upper().replace("ı", "I")
@@ -55,11 +55,11 @@ def jetons(texte: str) -> list[str]:
 
 
 def similarite_expression(expr: list[str], texte: list[str]) -> float:
-    """Meilleure ressemblance entre l'expression et une suite de mots du texte.
+    """Best similarity between the expression and a run of words in the text.
 
-    La comparaison se fait mot à mot (pas de correspondance au milieu d'un mot :
-    « BLOCK INCOMING » ne contient pas « LOCK IN »), en tolérant les espaces
-    manquants ou en trop (« MATCHFOUND »).
+    Matching works word by word (no match in the middle of a word:
+    "BLOCK INCOMING" doesn't contain "LOCK IN"), and tolerates missing or
+    extra spaces ("MATCHFOUND").
     """
     if not expr or not texte:
         return 0.0
@@ -81,7 +81,7 @@ def similarite_expression(expr: list[str], texte: list[str]) -> float:
 
 @dataclass(frozen=True)
 class Unite:
-    """Bloc de texte ou ligne reconstituée à partir de plusieurs blocs."""
+    """Text block, or a line rebuilt from several blocks."""
     texte: str
     confiance: float
     cx: float
@@ -90,7 +90,7 @@ class Unite:
 
 
 def regrouper_lignes(blocs: list[BlocTexte]) -> list[Unite]:
-    """Renvoie les blocs + les lignes formées par des blocs voisins sur la même hauteur."""
+    """Returns the blocks + the lines formed by neighboring blocks at the same height."""
     unites = [Unite(b.texte, b.confiance, b.cx, b.cy, b.hauteur) for b in blocs]
     restants = sorted(blocs, key=lambda b: (round(b.cy, 3), b.cx))
     lignes: list[list[BlocTexte]] = []
@@ -122,14 +122,14 @@ def regrouper_lignes(blocs: list[BlocTexte]) -> list[Unite]:
 
 
 # --------------------------------------------------------------------------
-# Règles
+# Rules
 # --------------------------------------------------------------------------
 @dataclass
 class Regle:
     zone: tuple[float, float, float, float]
     hauteur_min: float
     poids: float
-    expressions: list[tuple[str, list[str], float]]  # (texte d'origine, jetons, poids)
+    expressions: list[tuple[str, list[str], float]]  # (original text, tokens, weight)
 
 
 @dataclass
@@ -139,7 +139,7 @@ class Regles:
 
 
 def charger_regles(fichier_perso: Path | None = None) -> Regles:
-    """Mots-clés fournis, ou ceux de l'utilisateur s'il en a créé (mots_cles.json)."""
+    """Bundled keywords, or the user's own if they created some (mots_cles.json)."""
     fichier_perso = fichier_perso or dossier_config() / "mots_cles.json"
     source = DOSSIER_DONNEES / "mots_cles.json"
     brut = None
@@ -173,7 +173,7 @@ def charger_regles(fichier_perso: Path | None = None) -> Regles:
 
 
 # --------------------------------------------------------------------------
-# Analyse d'une image
+# Image analysis
 # --------------------------------------------------------------------------
 @dataclass
 class Analyse:
@@ -188,7 +188,7 @@ class Analyse:
 
 
 def _ou_bruite(scores: list[float]) -> float:
-    """Combine des indices indépendants : 1 - produit des (1 - s)."""
+    """Combines independent clues: 1 - product of (1 - s)."""
     reste = 1.0
     for s in scores:
         reste *= 1.0 - max(0.0, min(s, 1.0))
@@ -227,13 +227,13 @@ class AnalyseurEcran:
                         continue
                     f_sim = 1.0 if sim >= 0.95 else 0.6 + 0.4 * (sim - SIMILARITE_MIN) / (0.95 - SIMILARITE_MIN)
                     f_conf = 0.7 + 0.3 * max(0.0, min(u.confiance, 1.0))
-                    # Une phrase longue (message, document…) qui contient l'expression
-                    # n'est pas un élément d'interface : elle ne compte presque pas.
+                    # A long sentence (message, document…) containing the expression
+                    # isn't an interface element: it barely counts.
                     f_long = 1.0 if len(tj) <= len(ej) + 2 else 0.15
                     s = regle.poids * poids_expr * f_sim * f_conf * f_long
                     if s > meilleur:
                         meilleur = s
-                        raison = f"« {texte_expr} » lu (ressemblance {sim:.0%}, score {s:.2f})"
+                        raison = f"read \"{texte_expr}\" (similarity {sim:.0%}, score {s:.2f})"
             if meilleur > 0:
                 scores.append(meilleur)
                 indices.append(raison)
@@ -257,7 +257,7 @@ class AnalyseurEcran:
             s = float(cfg.get("score_faible", 0.3))
         else:
             return 0.0, []
-        return s, [f"{n} noms d'agents lisibles (score {s:.2f})"]
+        return s, [f"{n} readable agent names (score {s:.2f})"]
 
     # ------------------------------------------------------------ empreinte
     def _score_empreinte(self, image: np.ndarray, type_: str) -> tuple[float, list[str]]:
@@ -266,11 +266,11 @@ class AnalyseurEcran:
             return 0.0, []
         e = emp.calculer(image, type_)
         sim = max(emp.similarite(e, r) for r in refs)
-        # ~0.75 ou moins = écran différent ; 0.92 et plus = même écran.
+        # ~0.75 or less = different screen; 0.92 and more = same screen.
         s = 0.95 * max(0.0, min(1.0, (sim - 0.80) / (0.92 - 0.80)))
         if s <= 0:
             return 0.0, []
-        return s, [f"empreinte apprise reconnue à {sim:.0%} (score {s:.2f})"]
+        return s, [f"learned fingerprint matched at {sim:.0%} (score {s:.2f})"]
 
     # ------------------------------------------------------------- principal
     def analyser(self, image_bgr: np.ndarray) -> Analyse:
@@ -293,16 +293,16 @@ class AnalyseurEcran:
         analyse.score_selection = _ou_bruite([s_sel, s_noms, e_sel])
         analyse.score_file = s_file
         analyse.indices = (
-            [f"Match : {t}" for t in i_match + ie_match]
-            + [f"Sélection : {t}" for t in i_sel + i_noms + ie_sel]
-            + [f"File d'attente : {t}" for t in i_file]
+            [f"Match: {t}" for t in i_match + ie_match]
+            + [f"Agent select: {t}" for t in i_sel + i_noms + ie_sel]
+            + [f"Queue: {t}" for t in i_file]
         )
         analyse.duree_ms = (time.perf_counter() - debut) * 1000
         return analyse
 
 
 # --------------------------------------------------------------------------
-# Machine à états
+# State machine
 # --------------------------------------------------------------------------
 class Etat(str, Enum):
     ATTENTE = "attente"
@@ -337,7 +337,7 @@ class MachineEtats:
         self._suite_match = self._suite_match + 1 if m >= SEUIL_CONFIRME else 0
 
         if self.etat == Etat.SELECTION:
-            # Hystérésis : on reste en sélection tant qu'il reste des indices.
+            # Hysteresis: stay in agent select while clues remain.
             if s >= SEUIL_INCERTAIN:
                 self._absences = 0
             else:
@@ -354,7 +354,7 @@ class MachineEtats:
                 evenements.append("selection_ouverte")
                 self._derniere_alerte = maintenant
         elif s >= SEUIL_INCERTAIN:
-            # Un seul cliché positif, ou des indices trop faibles : on ne conclut pas.
+            # A single positive shot, or clues too weak: no conclusion yet.
             self.etat = Etat.NON_CONFIRME
         elif self._suite_match >= CONFIRMATIONS_MATCH:
             if self.etat != Etat.MATCH_TROUVE:

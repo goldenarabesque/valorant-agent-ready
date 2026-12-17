@@ -1,4 +1,4 @@
-"""Fenêtres secondaires : confidentialité et outils avancés."""
+"""Secondary windows: privacy and advanced tools."""
 
 from __future__ import annotations
 
@@ -44,49 +44,49 @@ code {{ color: {theme.CREME}; }}
 .non {{ color: {theme.ROUGE}; }}
 .num {{ color: {theme.ROUGE}; }}
 </style>
-<h3><span class="num">01 </span>CE QUE L'APPLICATION REGARDE, ET QUAND</h3>
+<h3><span class="num">01 </span>WHAT THE APP LOOKS AT, AND WHEN</h3>
 <ul>
-<li>Seulement la <b>zone de la fenêtre VALORANT</b>, et seulement si : la détection est activée,
-VALORANT est ouvert et, par défaut, <b>au premier plan</b>.</li>
-<li>Environ <b>une image par seconde</b> (deux juste après « Match trouvé »), réduite à 960 pixels de large.</li>
-<li>Après une sélection détectée, la détection se met en <b>veille</b> pendant la partie (réglable).</li>
+<li>Only the <b>area of the VALORANT window</b>, and only when detection is on, VALORANT is open and,
+by default, <b>in the foreground</b>.</li>
+<li>About <b>one image per second</b> (two right after <i>Match found</i>), scaled down to 960 pixels wide.</li>
+<li>Once agent select has been detected, detection <b>sleeps</b> during the match (adjustable).</li>
 </ul>
-<h3><span class="num">02 </span>CE QU'ELLE CHERCHE</h3>
+<h3><span class="num">02 </span>WHAT IT LOOKS FOR</h3>
 <ul>
-<li>Les textes « MATCH FOUND », « LOCK IN » et leurs traductions, <b>à des endroits précis</b> de l'écran.</li>
-<li>Quelques noms d'agents, et, si tu l'as calibrée, la structure de l'écran de sélection.</li>
+<li>The words <i>MATCH FOUND</i>, <i>LOCK IN</i> and their translations, <b>at specific places</b> on the screen.</li>
+<li>A few agent names and, if you calibrated it, the layout of the agent select screen.</li>
 </ul>
-<h3 class="non">03 CE QU'ELLE NE FAIT JAMAIS</h3>
+<h3 class="non">03 WHAT IT NEVER DOES</h3>
 <ul>
-<li><b>Enregistrer, envoyer ou partager une image.</b> Chaque capture est analysée en mémoire vive puis effacée.
-Un garde réseau bloque toute connexion, à part le téléchargement des portraits décrit plus bas.</li>
-<li>Lire ou modifier la mémoire du jeu, injecter du code, communiquer avec Vanguard ou l'API du client Riot.</li>
-<li>Cliquer, appuyer sur une touche, accepter une partie ou verrouiller un agent : <b>tu fais tout toi-même</b>.</li>
-<li>Enregistrer tes identifiants Riot, ton mot de passe ou des données de compte.</li>
+<li><b>Save, send or share an image.</b> Each capture is analyzed in memory, then discarded.
+A network guard blocks every connection, except the portrait download described below.</li>
+<li>Read or change game memory, inject code, or talk to Vanguard or the Riot Client's API.</li>
+<li>Click, press a key, accept a match or lock an agent: <b>you do everything yourself</b>.</li>
+<li>Store your Riot ID, your password or any account data.</li>
 </ul>
-<h3><span class="num">04 </span>SEUL ACCÈS RÉSEAU : LES PORTRAITS DES AGENTS</h3>
-<p>Au premier lancement, puis au plus une fois par semaine, l'application récupère les <b>images publiques des
-agents</b> sur <b>valorant-api.com</b>. Rien te concernant n'est envoyé (ni capture, ni identifiant, ni réglage), et
-tout autre site reste bloqué. Tu peux le désactiver : <i>Outils avancés &gt; Portraits des agents automatiques</i>.</p>
-<h3 class="ok">05 CE QUI EST ENREGISTRÉ SUR TON PC</h3>
-<p>Dans <code>%APPDATA%\\{NOM_APP}</code> : ton agent préféré, tes réglages et, si tu calibres,
-des empreintes de 256 bits (une suite de 0 et de 1, pas une image), et les portraits si tu les as téléchargés.</p>
-<p>Tu peux couper la détection à tout moment avec l'interrupteur ou depuis l'icône près de l'horloge.</p>
+<h3><span class="num">04 </span>ONLY NETWORK ACCESS: AGENT PORTRAITS</h3>
+<p>On first launch, then at most once a week, the app fetches the <b>public agent images</b> from
+<b>valorant-api.com</b>. Nothing about you is sent (no capture, no ID, no setting), and every other site stays
+blocked. You can turn it off: <i>Advanced tools &gt; Automatic agent portraits</i>.</p>
+<h3 class="ok">05 WHAT IS STORED ON YOUR PC</h3>
+<p>In <code>%APPDATA%\\{NOM_APP}</code>: your favorite agent, your settings and, if you calibrate,
+256-bit fingerprints (a string of 0s and 1s, not an image), plus the portraits if they were downloaded.</p>
+<p>You can turn detection off at any time with the switch or from the icon next to the clock.</p>
 """
 
 
 class DialogueConfidentialite(QDialog):
     def __init__(self, parent: QWidget | None = None, activation: bool = False) -> None:
         super().__init__(parent)
-        self.setWindowTitle("Confidentialité — ce que fait la détection")
+        self.setWindowTitle("Privacy — what detection does")
         self.setMinimumSize(560, 560)
         boite = QVBoxLayout(self)
         boite.setContentsMargins(22, 20, 22, 18)
-        surtitre = QLabel("PROTOCOLE DE CONFIDENTIALITÉ")
+        surtitre = QLabel("PRIVACY PROTOCOL")
         surtitre.setFont(theme.police(8.6, 800, titre=True, espacement=2.4))
         surtitre.setStyleSheet(f"color: {theme.ROUGE};")
         boite.addWidget(surtitre)
-        titre = QLabel("DÉTECTION D'ÉCRAN : 100 % LOCALE" if activation else "CONFIDENTIALITÉ")
+        titre = QLabel("SCREEN DETECTION: 100% LOCAL" if activation else "PRIVACY")
         titre.setFont(theme.police(19, 800, titre=True, espacement=1.2))
         boite.addWidget(titre)
         texte = QLabel(TEXTE_CONFIDENTIALITE)
@@ -99,15 +99,15 @@ class DialogueConfidentialite(QDialog):
         boutons = QHBoxLayout()
         boutons.addStretch(1)
         if activation:
-            annuler = BoutonTactique("Ne pas activer", "secondaire")
+            annuler = BoutonTactique("Not now", "secondaire")
             annuler.clicked.connect(self.reject)
-            activer = BoutonTactique("Activer la détection", "primaire")
+            activer = BoutonTactique("Turn on detection", "primaire")
             activer.clicked.connect(self.accept)
             activer.setDefault(True)
             boutons.addWidget(annuler)
             boutons.addWidget(activer)
         else:
-            fermer = BoutonTactique("Fermer", "secondaire")
+            fermer = BoutonTactique("Close", "secondaire")
             fermer.clicked.connect(self.accept)
             boutons.addWidget(fermer)
         boite.addLayout(boutons)
@@ -116,54 +116,54 @@ class DialogueConfidentialite(QDialog):
 def formater_analyse(a: Analyse, source: str = "") -> str:
     def etat(score: float) -> str:
         if score >= SEUIL_CONFIRME:
-            return "fort"
+            return "strong"
         if score >= SEUIL_INCERTAIN:
-            return "incertain"
-        return "absent"
+            return "uncertain"
+        return "none"
 
     lignes = [
         f"{time.strftime('%H:%M:%S')}  {source}".rstrip(),
-        f"  Match trouvé      {a.score_match:4.2f}  ({etat(a.score_match)})",
-        f"  Sélection agents  {a.score_selection:4.2f}  ({etat(a.score_selection)})",
-        f"  File d'attente    {a.score_file:4.2f}  ({etat(a.score_file)})",
-        f"  Durée d'analyse   {a.duree_ms:.0f} ms" + ("" if a.ocr_disponible else "  — lecture de texte indisponible"),
+        f"  Match found       {a.score_match:4.2f}  ({etat(a.score_match)})",
+        f"  Agent select      {a.score_selection:4.2f}  ({etat(a.score_selection)})",
+        f"  Queue             {a.score_file:4.2f}  ({etat(a.score_file)})",
+        f"  Analysis time     {a.duree_ms:.0f} ms" + ("" if a.ocr_disponible else "  — text recognition unavailable"),
     ]
     if a.capture_noire:
-        lignes.append("  ⚠ Capture noire : passe VALORANT en « Plein écran fenêtré ».")
+        lignes.append("  ⚠ Black capture: switch VALORANT to Windowed Fullscreen.")
     if a.indices:
-        lignes.append("  Indices :")
+        lignes.append("  Clues:")
         lignes += [f"    • {i}" for i in a.indices]
     if a.textes:
         apercu = " | ".join(t for t in a.textes[:18])
-        lignes.append(f"  Textes lus : {apercu}")
+        lignes.append(f"  Text read: {apercu}")
     return "\n".join(lignes)
 
 
 class DialoguePortraits(QDialog):
-    """Confirmation avant le seul accès réseau de l'application."""
+    """Confirmation before the app's only network access."""
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         from ..portraits import MENTION_RIOT
 
-        self.setWindowTitle("Portraits officiels des agents")
+        self.setWindowTitle("Official agent portraits")
         self.setMinimumWidth(520)
         boite = QVBoxLayout(self)
         boite.setContentsMargins(22, 20, 22, 18)
         boite.setSpacing(12)
-        surtitre = QLabel("TÉLÉCHARGEMENT UNIQUE")
+        surtitre = QLabel("ONE-TIME DOWNLOAD")
         surtitre.setFont(theme.police(8.6, 800, titre=True, espacement=2.4))
         surtitre.setStyleSheet(f"color: {theme.ROUGE};")
         boite.addWidget(surtitre)
-        titre = QLabel("AFFICHER LES PORTRAITS DES AGENTS")
+        titre = QLabel("GET THE AGENT PORTRAITS")
         titre.setFont(theme.police(17, 800, titre=True, espacement=1.2))
         boite.addWidget(titre)
         texte = QLabel(
-            "L'application va télécharger, une seule fois, les images publiques des agents depuis "
-            "<b>valorant-api.com</b> (environ 30 images, moins de 2 Mo), puis les ranger dans ton dossier de réglages."
-            "<br><br>Rien te concernant n'est envoyé : ni capture d'écran, ni identifiant, ni réglage. "
-            "Seuls valorant-api.com et media.valorant-api.com sont autorisés pendant le téléchargement, "
-            "puis l'application redevient entièrement hors ligne."
+            "The app will download the public agent images from <b>valorant-api.com</b> once "
+            "(about 30 images, under 2 MB) and keep them in your settings folder."
+            "<br><br>Nothing about you is sent: no screenshot, no ID, no setting. "
+            "Only valorant-api.com and media.valorant-api.com are allowed during the download, "
+            "then the app goes fully offline again."
         )
         texte.setWordWrap(True)
         texte.setTextFormat(Qt.RichText)
@@ -174,9 +174,9 @@ class DialoguePortraits(QDialog):
         boite.addWidget(mention)
         boutons = QHBoxLayout()
         boutons.addStretch(1)
-        annuler = BoutonTactique("Annuler", "secondaire")
+        annuler = BoutonTactique("Cancel", "secondaire")
         annuler.clicked.connect(self.reject)
-        valider = BoutonTactique("Télécharger", "primaire")
+        valider = BoutonTactique("Download", "primaire")
         valider.clicked.connect(self.accept)
         boutons.addWidget(annuler)
         boutons.addWidget(valider)
@@ -184,12 +184,12 @@ class DialoguePortraits(QDialog):
 
 
 class DialogueAvance(QDialog):
-    LIBELLES = {"selection": "l'écran de sélection des agents", "match_trouve": "l'écran « Match trouvé »"}
+    LIBELLES = {"selection": "the agent select screen", "match_trouve": "the Match found screen"}
 
     def __init__(self, fenetre: "FenetrePrincipale") -> None:
         super().__init__(fenetre)
         self.f = fenetre
-        self.setWindowTitle("Outils avancés")
+        self.setWindowTitle("Advanced tools")
         self.setMinimumSize(620, 560)
         self.resize(700, 820)
         self._compte_a_rebours = 0
@@ -211,11 +211,11 @@ class DialogueAvance(QDialog):
         racine.setSpacing(14)
 
         # ---- Calibration
-        c1, b1 = carte("Calibration facultative", "01")
+        c1, b1 = carte("Optional calibration", "01")
         aide = QLabel(
-            "Si la détection hésite sur ton PC, apprends-lui l'écran. Clique sur « Apprendre », reviens dans "
-            "VALORANT : 5 secondes plus tard, l'application enregistre une empreinte de 256 bits (pas d'image). "
-            "Recommence sur 2 ou 3 cartes différentes pour plus de fiabilité."
+            "If detection hesitates on your PC, teach it the screen. Click Learn and go back to VALORANT: "
+            "5 seconds later, the app saves a 256-bit fingerprint (not an image). "
+            "Repeat on 2 or 3 different maps for better reliability."
         )
         aide.setObjectName("aide")
         aide.setWordWrap(True)
@@ -224,13 +224,13 @@ class DialogueAvance(QDialog):
         grille.setHorizontalSpacing(10)
         self._compteurs: dict[str, QLabel] = {}
         self._boutons_apprendre: dict[str, QPushButton] = {}
-        for ligne, (type_, nom) in enumerate((("selection", "Sélection des agents"), ("match_trouve", "Match trouvé"))):
+        for ligne, (type_, nom) in enumerate((("selection", "Agent select"), ("match_trouve", "Match found"))):
             grille.addWidget(QLabel(nom), ligne, 0)
             compteur = QLabel()
             compteur.setObjectName("aide")
             self._compteurs[type_] = compteur
             grille.addWidget(compteur, ligne, 1)
-            bouton = BoutonTactique("Apprendre", "primaire")
+            bouton = BoutonTactique("Learn", "primaire")
             bouton.clicked.connect(lambda _=False, t=type_: self._lancer_apprentissage(t))
             self._boutons_apprendre[type_] = bouton
             grille.addWidget(bouton, ligne, 2)
@@ -239,15 +239,15 @@ class DialogueAvance(QDialog):
         self._message_calibration = QLabel("")
         self._message_calibration.setWordWrap(True)
         b1.addWidget(self._message_calibration)
-        effacer = BoutonTactique("Effacer les empreintes", "danger")
+        effacer = BoutonTactique("Clear fingerprints", "danger")
         effacer.clicked.connect(self._effacer_empreintes)
         b1.addWidget(effacer, 0, Qt.AlignLeft)
         racine.addWidget(c1)
 
-        # ---- Zone analysée
-        c2, b2 = carte("Zone analysée", "02")
-        self._radio_fenetre = QRadioButton("Fenêtre VALORANT uniquement (recommandé)")
-        self._radio_ecran = QRadioButton("Écran entier n°")
+        # ---- Captured area
+        c2, b2 = carte("Captured area", "02")
+        self._radio_fenetre = QRadioButton("VALORANT window only (recommended)")
+        self._radio_ecran = QRadioButton("Entire screen no.")
         groupe = QButtonGroup(self)
         groupe.addButton(self._radio_fenetre)
         groupe.addButton(self._radio_ecran)
@@ -261,8 +261,8 @@ class DialogueAvance(QDialog):
         ligne_ecran.addStretch(1)
         b2.addLayout(ligne_ecran)
         alerte = QLabel(
-            "Mode de secours si la fenêtre n'est pas reconnue : tout ce qui est affiché sur cet écran est alors "
-            "analysé (toujours localement, sans rien enregistrer)."
+            "Fallback mode if the window isn't recognized: everything shown on that screen is then analyzed "
+            "(still locally, nothing saved)."
         )
         alerte.setObjectName("aide")
         alerte.setWordWrap(True)
@@ -274,15 +274,15 @@ class DialogueAvance(QDialog):
         self._numero.valueChanged.connect(self._changer_zone)
         racine.addWidget(c2)
 
-        # ---- Diagnostic
-        c3, b3 = carte("Test et diagnostic", "03")
+        # ---- Diagnostics
+        c3, b3 = carte("Test and diagnostics", "03")
         ligne_test = QHBoxLayout()
-        tester = BoutonTactique("Analyser une capture…", "secondaire")
-        tester.setToolTip("Analyse une image de ton disque, localement. L'image n'est ni copiée ni conservée.")
+        tester = BoutonTactique("Analyze a screenshot…", "secondaire")
+        tester.setToolTip("Analyzes an image from your disk, locally. The image is neither copied nor kept.")
         tester.clicked.connect(self._tester_fichier)
         ligne_test.addWidget(tester)
         ligne_test.addStretch(1)
-        self._moteur = QLabel(f"Lecture : {self.f.service.moteur_nom}")
+        self._moteur = QLabel(f"Text engine: {self.f.service.moteur_nom}")
         self._moteur.setObjectName("faible")
         ligne_test.addWidget(self._moteur)
         b3.addLayout(ligne_test)
@@ -290,23 +290,23 @@ class DialogueAvance(QDialog):
         self._journal.setReadOnly(True)
         self._journal.setMinimumHeight(200)
         self._journal.setPlaceholderText(
-            "Les résultats des analyses en direct s'afficheront ici quand la détection est active "
-            "(scores et textes lus uniquement, jamais d'image)."
+            "Live analysis results show up here while detection is on "
+            "(scores and text read only, never an image)."
         )
         b3.addWidget(self._journal)
         racine.addWidget(c3)
 
-        # ---- Personnalisation
-        c4, b4 = carte("Personnalisation", "04")
+        # ---- Customization
+        c4, b4 = carte("Customization", "04")
         grille_perso = QGridLayout()
         grille_perso.setHorizontalSpacing(10)
         grille_perso.setVerticalSpacing(8)
         for i, (texte, action) in enumerate((
-            ("Modifier les mots-clés", self._ouvrir_mots_cles),
-            ("Ajouter des agents", self._ouvrir_agents),
-            ("Dossier des icônes", lambda: self._ouvrir(dossier_icones())),
-            ("Mettre à jour les portraits", self.f.telecharger_portraits),
-            ("Dossier des réglages", lambda: self._ouvrir(dossier_config())),
+            ("Edit keywords", self._ouvrir_mots_cles),
+            ("Add agents", self._ouvrir_agents),
+            ("Icons folder", lambda: self._ouvrir(dossier_icones())),
+            ("Update portraits", self.f.telecharger_portraits),
+            ("Settings folder", lambda: self._ouvrir(dossier_config())),
         )):
             b = BoutonTactique(texte, "secondaire")
             b.clicked.connect(action)
@@ -316,18 +316,18 @@ class DialogueAvance(QDialog):
         self._int_portraits.definir(self.f.reglages.portraits_auto)
         self._int_portraits.toggled.connect(self.f.changer_portraits_auto)
         b4.addWidget(LigneReglage(
-            "Portraits des agents automatiques",
-            "Télécharge les images publiques des agents au premier lancement, puis vérifie les nouveautés chaque "
-            "semaine (valorant-api.com). Seul accès réseau de l'application ; aucune donnée te concernant n'est envoyée.",
+            "Automatic agent portraits",
+            "Downloads the public agent images on first launch, then checks for new ones once a week "
+            "(valorant-api.com). The app's only network access; nothing about you is sent.",
             self._int_portraits,
         ))
-        note = QLabel("Les mots-clés et agents modifiés sont pris en compte au prochain lancement.")
+        note = QLabel("Keyword and agent changes apply at the next launch.")
         note.setObjectName("faible")
         b4.addWidget(note)
         racine.addWidget(c4)
 
         racine.addStretch(1)
-        fermer = BoutonTactique("Fermer", "secondaire")
+        fermer = BoutonTactique("Close", "secondaire")
         fermer.clicked.connect(self.close)
         bas = QHBoxLayout()
         bas.setContentsMargins(18, 0, 18, 0)
@@ -344,7 +344,7 @@ class DialogueAvance(QDialog):
     def _maj_compteurs(self) -> None:
         for type_, etiquette in self._compteurs.items():
             n = len(self.f.reglages.empreintes.get(type_, []))
-            etiquette.setText(f"{n}/{MAX_EMPREINTES} empreinte{'s' if n > 1 else ''}")
+            etiquette.setText(f"{n}/{MAX_EMPREINTES} fingerprint{'s' if n != 1 else ''}")
 
     def _lancer_apprentissage(self, type_: str) -> None:
         self._type_en_cours = type_
@@ -358,11 +358,11 @@ class DialogueAvance(QDialog):
     def _tic(self) -> None:
         if self._compte_a_rebours <= 0:
             self._minuteur.stop()
-            self._message_calibration.setText("Capture en cours…")
+            self._message_calibration.setText("Capturing…")
             self.f.service.demander_empreinte(self._type_en_cours)
             return
         self._message_calibration.setText(
-            f"Reviens dans VALORANT sur {self.LIBELLES[self._type_en_cours]} : capture dans {self._compte_a_rebours} s…"
+            f"Go back to VALORANT on {self.LIBELLES[self._type_en_cours]}: capture in {self._compte_a_rebours} s…"
         )
         self._compte_a_rebours -= 1
 
@@ -380,15 +380,15 @@ class DialogueAvance(QDialog):
     def _effacer_empreintes(self) -> None:
         self.f.effacer_empreintes()
         self._message_calibration.setStyleSheet(f"color: {theme.TEXTE_DOUX};")
-        self._message_calibration.setText("Empreintes effacées.")
+        self._message_calibration.setText("Fingerprints cleared.")
         self._maj_compteurs()
 
-    # ------------------------------------------------------------- zone
+    # ------------------------------------------------------------- area
     def _changer_zone(self) -> None:
         mode = "fenetre" if self._radio_fenetre.isChecked() else "ecran"
         self.f.changer_zone_capture(mode, self._numero.value())
 
-    # -------------------------------------------------------- diagnostic
+    # -------------------------------------------------------- diagnostics
     def _ajouter(self, texte: str) -> None:
         self._journal.appendPlainText(texte + "\n")
         barre = self._journal.verticalScrollBar()
@@ -398,33 +398,33 @@ class DialogueAvance(QDialog):
 
     def _analyse_en_direct(self, analyse: Analyse) -> None:
         if self.isVisible():
-            self._moteur.setText(f"Lecture : {self.f.service.moteur_nom}")
-            self._ajouter(formater_analyse(analyse, "— en direct"))
+            self._moteur.setText(f"Text engine: {self.f.service.moteur_nom}")
+            self._ajouter(formater_analyse(analyse, "— live"))
 
     def _tester_fichier(self) -> None:
         chemin, _ = QFileDialog.getOpenFileName(
-            self, "Choisir une capture d'écran", "", "Images (*.png *.jpg *.jpeg *.bmp *.webp)"
+            self, "Choose a screenshot", "", "Images (*.png *.jpg *.jpeg *.bmp *.webp)"
         )
         if chemin:
-            self._ajouter(f"Analyse de {chemin} …")
+            self._ajouter(f"Analyzing {chemin}…")
             self.f.service.analyser_fichier(chemin)
 
     def _resultat_fichier(self, analyse: Analyse | None, erreur: str) -> None:
         if analyse is None:
             self._ajouter(erreur)
             return
-        texte = formater_analyse(analyse, "— fichier")
+        texte = formater_analyse(analyse, "— file")
         if analyse.score_selection >= SEUIL_CONFIRME:
-            verdict = "Verdict : sélection reconnue (confirmée si l'écran reste visible ~2 s)."
+            verdict = "Verdict: agent select recognized (confirmed if the screen stays visible for ~2 s)."
         elif analyse.score_selection >= SEUIL_INCERTAIN:
-            verdict = "Verdict : « Écran de sélection non confirmé » — aucune alerte ne serait envoyée."
+            verdict = "Verdict: Agent select not confirmed — no alert would be sent."
         elif analyse.score_match >= SEUIL_CONFIRME:
-            verdict = "Verdict : « Match trouvé » reconnu."
+            verdict = "Verdict: Match found recognized."
         else:
-            verdict = "Verdict : aucun écran reconnu."
+            verdict = "Verdict: no screen recognized."
         self._ajouter(f"{texte}\n  {verdict}")
 
-    # ---------------------------------------------------- personnalisation
+    # ---------------------------------------------------- customization
     @staticmethod
     def _ouvrir(chemin) -> None:
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(chemin)))
@@ -439,9 +439,9 @@ class DialogueAvance(QDialog):
         cible = dossier_config() / "agents.json"
         if not cible.exists():
             cible.write_text(
-                '{\n  "_aide": "Ajoute ou modifie des agents dans la liste agents, sur le modèle de _exemple. '
-                'Rôles : Duelliste, Initiateur, Contrôleur, Sentinelle. retirer = noms à masquer.",\n'
-                '  "_exemple": {"nom": "Nouvel agent", "role": "Initiateur", "sigle": "NA", "couleur": "#4F8DFF"},\n'
+                '{\n  "_help": "Add or edit agents in the agents list, following _example. '
+                'Roles: Duelist, Initiator, Controller, Sentinel. retirer = names to hide.",\n'
+                '  "_example": {"nom": "New agent", "role": "Initiator", "sigle": "NA", "couleur": "#4F8DFF"},\n'
                 '  "agents": [],\n  "retirer": []\n}\n',
                 encoding="utf-8",
             )

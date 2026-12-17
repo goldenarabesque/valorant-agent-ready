@@ -19,7 +19,7 @@
   <img src="docs/alert-card.png" alt="The alert card shown in a corner of the screen when agent select opens" width="420">
 </p>
 
-> The interface is in French for now. Screenshots show the built-in initials icons; official agent portraits are downloaded on first launch.
+> Screenshots show the built-in initials icons; official agent portraits are downloaded on first launch.
 
 ## Features
 
@@ -44,7 +44,7 @@ VALORANT Agent Ready is a notification tool, nothing more:
 
 - Screen captures are analyzed **in memory on your PC** and discarded right away. Nothing is saved, uploaded or shared.
 - Nothing is captured while detection is off, while VALORANT is closed or minimized, or (by default) while it isn't the foreground window.
-- A **network guard** blocks every connection the app could make. The one exception is the agent portrait download from `valorant-api.com`, which sends nothing about you and can be turned off in *Outils avancés*.
+- A **network guard** blocks every connection the app could make. The one exception is the agent portrait download from `valorant-api.com`, which sends nothing about you and can be turned off in *Advanced tools*.
 - Riot IDs, passwords and account data are never read or stored.
 - Everything the app keeps lives in `%APPDATA%\VALORANT Agent Ready\`: your settings, optional calibration fingerprints, the agent portraits and the generated chime.
 

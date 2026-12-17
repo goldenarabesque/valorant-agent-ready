@@ -1,4 +1,4 @@
-"""Point d'entrée utilisé pour construire l'exécutable (PyInstaller)."""
+"""Entry point used to build the executable (PyInstaller)."""
 
 from agent_ready.app import main
 

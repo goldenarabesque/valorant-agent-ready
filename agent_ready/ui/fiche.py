@@ -1,8 +1,8 @@
-"""Fiche discrète affichée quand la sélection s'ouvre.
+"""Discreet card shown when agent select opens.
 
-- Ne prend jamais le focus (le jeu reste au premier plan).
-- Laisse passer les clics (elle ne peut pas bloquer un bouton du jeu).
-- Petite, dans un coin au choix, disparaît seule (barre de temps en bas).
+- Never takes focus (the game stays in the foreground).
+- Lets clicks pass through (it can't block a button in the game).
+- Small, in the corner of your choice, hides on its own (time bar at the bottom).
 """
 
 from __future__ import annotations
@@ -22,14 +22,14 @@ MARGE = 24
 
 
 def zone_ecran_du_jeu() -> QRect:
-    """Zone disponible de l'écran où se trouve VALORANT (sinon l'écran principal)."""
+    """Available area of the screen VALORANT is on (otherwise the primary screen)."""
     fenetre = trouver_fenetre_valorant()
     if fenetre is not None and not fenetre.reduite:
         cx, cy = fenetre.centre  # pixels physiques
         for ecran in QGuiApplication.screens():
             g = ecran.geometry()
             ratio = ecran.devicePixelRatio()
-            # Qt 6 garde l'origine des écrans en pixels physiques ; seule la taille est mise à l'échelle.
+            # Qt 6 keeps each screen's origin in physical pixels; only the size is scaled.
             physique = QRect(g.topLeft(), g.size() * ratio)
             if physique.contains(cx, cy):
                 return ecran.availableGeometry()
@@ -51,7 +51,7 @@ class FicheAgent(QWidget):
         self.setAttribute(Qt.WA_ShowWithoutActivating)
         self.setFixedSize(420, 126)
         self._agent: Agent | None = None
-        self._titre = "SÉLECTION OUVERTE"
+        self._titre = "AGENT SELECT OPEN"
         self._progres = 1.0
         self._disparition = False
 
@@ -70,7 +70,7 @@ class FicheAgent(QWidget):
         self._minuteur.setSingleShot(True)
         self._minuteur.timeout.connect(self._disparaitre)
 
-    def afficher(self, agent: Agent, coin: str, zone: QRect | None = None, titre: str = "SÉLECTION OUVERTE") -> None:
+    def afficher(self, agent: Agent, coin: str, zone: QRect | None = None, titre: str = "AGENT SELECT OPEN") -> None:
         self._agent, self._titre = agent, titre
         zone = zone or zone_ecran_du_jeu()
         x = zone.right() - self.width() - MARGE if "droite" in coin else zone.left() + MARGE
@@ -119,13 +119,13 @@ class FicheAgent(QWidget):
         p.setBrush(theme.couleur(theme.ENCRE, 242))
         p.drawPath(forme)
 
-        # côté droit : bande hachurée à la couleur de l'agent
+        # right side: hatched band in the agent's color
         droite = QPainterPath()
         droite.addRect(QRectF(r.width() * 0.8, 0, r.width() * 0.2, r.height()))
         hachures(p, forme.intersected(droite), theme.couleur(a.couleur, 70), 7, 1.4)
         p.save()
         p.setClipPath(forme)
-        # coin rouge à gauche
+        # red wedge on the left
         coin = QPainterPath()
         coin.addPolygon(QPolygonF([QPointF(0, 0), QPointF(8, 0), QPointF(8, r.height() - 26), QPointF(0, r.height() - 18)]))
         p.fillPath(coin, QColor(theme.ROUGE))
@@ -143,13 +143,13 @@ class FicheAgent(QWidget):
         p.drawText(QRectF(x + 15, 14, largeur, 18), Qt.AlignLeft | Qt.AlignVCenter, self._titre)
         p.setPen(QColor(theme.GRIS))
         p.setFont(theme.police(8.5, 700, titre=True, espacement=1.4))
-        p.drawText(QRectF(x, 36, largeur, 16), Qt.AlignLeft | Qt.AlignVCenter, "TON AGENT PRÉFÉRÉ EST")
+        p.drawText(QRectF(x, 36, largeur, 16), Qt.AlignLeft | Qt.AlignVCenter, "YOUR FAVORITE AGENT IS")
         p.setPen(QColor(theme.CREME))
         p.setFont(theme.police(25, 800, titre=True, espacement=1.0))
         p.drawText(QRectF(x, 50, largeur, 38), Qt.AlignLeft | Qt.AlignVCenter, a.nom.upper())
         p.setPen(QColor(theme.GRIS))
         p.setFont(theme.police(8.5))
-        p.drawText(QRectF(x, 88, largeur, 16), Qt.AlignLeft | Qt.AlignVCenter, "Sélectionne-le toi-même dans VALORANT")
+        p.drawText(QRectF(x, 88, largeur, 16), Qt.AlignLeft | Qt.AlignVCenter, "Pick them yourself in VALORANT")
 
         # barre de temps restante
         y = r.bottom() - 5
