@@ -1,13 +1,13 @@
-# Construction partagée par les workflows CI et Release (runner Windows).
-# Usage : .github/workflows/construire.ps1 -Version 1.2.0
+# Shared build step for the CI and Release workflows (Windows runner).
+# Usage: .github/workflows/build.ps1 -Version 1.2.0
 param([Parameter(Mandatory = $true)][string]$Version)
 $ErrorActionPreference = "Stop"
 
-# Version affichée dans l'application
+# Version shown in the app
 (Get-Content agent_ready\__init__.py -Raw) -replace '__version__ = "[^"]*"', "__version__ = `"$Version`"" |
     Set-Content agent_ready\__init__.py -NoNewline -Encoding utf8
 
-# Exécutable (dossier dist\VALORANT Agent Ready)
+# Executable (dist\VALORANT Agent Ready folder)
 python -m PyInstaller --noconfirm --clean --windowed `
     --name "VALORANT Agent Ready" `
     --icon "ressources\icone.ico" `
@@ -16,16 +16,16 @@ python -m PyInstaller --noconfirm --clean --windowed `
     --collect-binaries onnxruntime `
     --exclude-module tkinter `
     lancer_app.py
-if ($LASTEXITCODE -ne 0) { throw "PyInstaller a échoué" }
+if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed" }
 
-# Installateur (Inno Setup)
+# Installer (Inno Setup)
 if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) {
     choco install innosetup --no-progress -y
 }
 & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DMyAppVersion=$Version" installeur\agent_ready.iss
-if ($LASTEXITCODE -ne 0) { throw "Inno Setup a échoué" }
+if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
 
-# Version portable
+# Portable version
 Copy-Item README.md, LICENSE "dist\VALORANT Agent Ready\"
 Compress-Archive -Path "dist\VALORANT Agent Ready" -DestinationPath "dist\VALORANT-Agent-Ready-Portable.zip" -Force
 

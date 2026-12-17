@@ -1,6 +1,6 @@
-; Installateur de VALORANT Agent Ready (Inno Setup 6).
-; Installation pour l'utilisateur courant, sans droits administrateur.
-; Construit automatiquement par .github/workflows/release.yml :
+; VALORANT Agent Ready installer (Inno Setup 6).
+; Per-user install, no admin rights required. French and English setup wizard.
+; Built automatically by .github/workflows/build.ps1:
 ;   ISCC /DMyAppVersion=1.2.0 installeur\agent_ready.iss
 
 #define MyAppName "VALORANT Agent Ready"

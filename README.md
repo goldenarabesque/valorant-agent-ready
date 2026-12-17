@@ -1,112 +1,100 @@
 # VALORANT Agent Ready
 
-Assistant de bureau Windows **purement informatif**. Quand l'écran de sélection des agents apparaît, il te rappelle ton agent préféré : notification Windows, petite fiche discrète et son facultatif.
-**Tu fais tout toi-même dans VALORANT** : l'application ne clique pas, n'appuie sur aucune touche, n'accepte pas de partie et ne verrouille aucun agent.
+**Never miss your main.** A lightweight Windows assistant that reminds you of your favorite agent the moment VALORANT's agent select opens. It only informs: you always pick and lock your agent yourself.
 
-> Projet non officiel. VALORANT Agent Ready n'est ni approuvé ni soutenu par Riot Games. Riot Games, VALORANT et tous les éléments associés sont des marques ou marques déposées de Riot Games, Inc.
-> Aucun visuel officiel n'est inclus dans l'application. Les portraits des agents se téléchargent à ta demande (voir plus bas).
+**[Download](../../releases/latest)**
 
----
+<p align="center">
+  <a href="../../releases/latest"><img src="https://img.shields.io/github/downloads/goldenarabesque/valorant-agent-ready/total?style=flat-square&label=downloads&labelColor=0f1923&color=ff4655" alt="Total downloads"></a>
+  <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/goldenarabesque/valorant-agent-ready?style=flat-square&label=release&labelColor=0f1923&color=ff4655" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-ff4655?style=flat-square&labelColor=0f1923" alt="Windows 10 and 11">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/goldenarabesque/valorant-agent-ready?style=flat-square&labelColor=0f1923&color=ff4655" alt="MIT License"></a>
+</p>
 
-## Télécharger (Windows 10 / 11)
+<p align="center">
+  <img src="docs/screenshot-main.png" alt="VALORANT Agent Ready: agent grid, favorite agent card and detection status showing Agent select detected" width="640">
+</p>
 
-Dans la page **[Releases](https://github.com/goldenarabesque/valorant-agent-ready/releases/latest)** :
+<p align="center">
+  <img src="docs/alert-card.png" alt="The alert card shown in a corner of the screen when agent select opens" width="420">
+</p>
 
-- **`VALORANT-Agent-Ready-Setup.exe`** (recommandé) : installe l'application pour ton compte Windows, sans droits administrateur, avec un raccourci dans le menu Démarrer et une désinstallation propre (*Paramètres > Applications*).
-- **`VALORANT-Agent-Ready-Portable.zip`** : la même application sans installation. Dézippe le dossier et lance `VALORANT Agent Ready.exe` ; garde le dossier `_internal` à côté.
+> The interface is in French for now. Screenshots show the built-in initials icons; official agent portraits are downloaded on first launch.
 
-L'exécutable n'est pas encore signé : Windows SmartScreen peut afficher « Windows a protégé votre ordinateur ». Clique sur **Informations complémentaires**, puis **Exécuter quand même**.
+## Features
 
-### Vérifier le téléchargement
-Chaque fichier est construit par GitHub Actions à partir du code de la release (`.github/workflows/release.yml`).
-- Compare son SHA-256 avec `SHA256SUMS.txt` : `Get-FileHash .\VALORANT-Agent-Ready-Setup.exe` dans PowerShell.
-- Ou vérifie l'attestation : `gh attestation verify VALORANT-Agent-Ready-Setup.exe --repo goldenarabesque/valorant-agent-ready`.
+- **Knows when agent select opens**: it reads the VALORANT window locally and looks for on-screen text such as *MATCH FOUND* and *LOCK IN* at their usual positions. A screen is confirmed only after two matching analyses in a row.
+- **Never cries wolf**: when the clues are weak, the status reads *Agent select not confirmed* and no alert is sent.
+- **Alerts your way**: a Windows notification, a small card in the corner of your choice, and an optional chime. The card never takes focus and lets clicks pass through, so it can't get in the way of the game.
+- **Status at a glance**: *Waiting* → *Match found* → *Agent select detected*.
+- **Agent portraits**: downloaded on first launch and refreshed at most once a week, so new agents show up on their own. This can be turned off.
+- **Stays out of the way**: low CPU priority, sleeps during the match, lives next to the clock, and starts minimized if you want.
+- **Optional calibration**: teach it your agent select screen in one click. It stores a 256-bit fingerprint of the screen layout, never an image.
+- **Live diagnostics**: see the scores and the text it reads, or test it on one of your own screenshots.
 
-## Installation depuis le code source
+## Fair play
 
-1. **Installe Python 3.12** depuis <https://www.python.org/downloads/windows/>.
-   Pendant l'installation, coche **« Add python.exe to PATH »**. Python 3.11 et 3.13 fonctionnent aussi.
-2. **Décompresse** l'archive où tu veux, par exemple `Documents\VALORANT Agent Ready`.
-3. Double-clique sur **`installer.bat`**. Le script crée un environnement isolé `.venv` et télécharge environ 200 Mo de dépendances. C'est la seule étape qui utilise Internet.
-4. Double-clique sur **`lancer.bat`** pour démarrer l'application, sans console.
+VALORANT Agent Ready is a notification tool, nothing more:
 
-**Facultatif : créer un `.exe` toi-même.** Double-clique sur `construire_exe.bat`. Le résultat se trouve dans `dist\VALORANT Agent Ready\`, et tu peux copier ce dossier où tu veux.
+- it never reads or writes game memory, never injects code, and never talks to Vanguard or the Riot Client's local API;
+- it never sends clicks or key presses, never accepts a match and never locks an agent;
+- it finds the VALORANT window by its title with standard Windows APIs, and copies the pixels on screen the way any screenshot tool does.
 
-### Réglage conseillé dans VALORANT
-*Paramètres > Vidéo > Général > Mode d'affichage* : **Plein écran fenêtré**.
-En plein écran exclusif, Windows peut renvoyer une capture noire. L'application te le signale si ça arrive.
+## Privacy
 
-## Première utilisation
+- Screen captures are analyzed **in memory on your PC** and discarded right away. Nothing is saved, uploaded or shared.
+- Nothing is captured while detection is off, while VALORANT is closed or minimized, or (by default) while it isn't the foreground window.
+- A **network guard** blocks every connection the app could make. The one exception is the agent portrait download from `valorant-api.com`, which sends nothing about you and can be turned off in *Outils avancés*.
+- Riot IDs, passwords and account data are never read or stored.
+- Everything the app keeps lives in `%APPDATA%\VALORANT Agent Ready\`: your settings, optional calibration fingerprints, the agent portraits and the generated chime.
 
-1. Choisis ton **agent préféré** dans la grille (recherche et filtres par rôle).
-2. Active **Détection d'écran**. Une fenêtre explique exactement ce qui est analysé, et la détection ne démarre qu'après ton accord.
-3. Clique sur **Tester l'alerte** pour voir la notification, la fiche et le son.
-4. Lance une partie. L'état passe par **En attente**, puis **Match trouvé**, puis **Sélection détectée**.
+## Download and install
 
-| Réglage | Effet |
-|---|---|
-| Seulement si VALORANT est au premier plan | Rien n'est capturé si tu es sur une autre fenêtre. Désactive-le si le jeu est sur un 2e écran. |
-| Veille après la sélection | La détection se met en pause pendant la partie pour laisser le processeur au jeu. Le bouton « Reprendre maintenant » relance tout de suite. |
-| Notifications | Notification Windows, fiche à l'écran (coin au choix) et son discret, chacun activable. |
-| Comportement de la fenêtre | **Ouverte normalement** : ✕ ferme l'appli. **Réduite dans la barre des tâches** : démarre réduite, ✕ la réduit et la détection continue. |
-| Quitter complètement | Arrête la détection et retire l'icône près de l'horloge. |
+From the **[latest release](../../releases/latest)**:
 
-## Comment fonctionne la détection
+- **`VALORANT-Agent-Ready-Setup.exe`** (recommended): installs for your Windows account, no admin rights needed, with a Start menu shortcut and a clean uninstall from *Settings > Apps*.
+- **`VALORANT-Agent-Ready-Portable.zip`**: the same app without installing. Unzip the folder and run `VALORANT Agent Ready.exe`, keeping the `_internal` folder next to it.
 
-1. Toutes les secondes environ (toutes les 0,5 s juste après « Match trouvé »), l'application **capture la zone de la fenêtre VALORANT**. Elle la repère par son titre via l'API Windows standard, sans jamais ouvrir le processus du jeu.
-2. L'image est réduite à 960 px puis lue par un **OCR local** (RapidOCR / ONNX, modèles inclus). Elle est ensuite **effacée de la mémoire**.
-3. Les mots-clés doivent apparaître **au bon endroit** : « MATCH FOUND / PARTIE TROUVÉE » au centre, « LOCK IN / VERROUILLER » au-dessus de la grille. Plusieurs noms d'agents lisibles donnent un indice faible.
-4. Si tu l'as calibrée, l'application compare aussi la structure de l'écran avec une empreinte apprise.
-5. Les indices donnent un score entre 0 et 1. **La sélection n'est confirmée qu'à 0,75 ou plus, sur 2 analyses de suite.** Entre 0,40 et 0,75, l'état affiché est **« Écran de sélection non confirmé »** et **aucune alerte** n'est envoyée.
-6. Il y a une seule alerte par sélection, et au moins 90 s entre deux alertes.
+The executable isn't code-signed yet, so Windows SmartScreen may say *Windows protected your PC*. Click **More info**, then **Run anyway**.
 
-### Calibration (si la détection hésite)
-*Outils avancés > Calibration* : clique sur **Apprendre**, retourne dans VALORANT sur l'écran voulu, et 5 s plus tard une empreinte est enregistrée. C'est une suite de **256 bits** qui indique où se trouvent les contours, **pas une image**. Recommence sur 2 ou 3 cartes. Cette calibration permet aussi de détecter sans OCR.
+### Verify your download
 
-### Diagnostic
-*Outils avancés > Test et diagnostic* affiche, en direct, les scores et les **textes lus** (jamais d'image). Tu peux aussi analyser une de tes captures d'écran : elle est lue sur place, sans être copiée ni conservée.
+Every file is built by GitHub Actions from the tagged source (`.github/workflows/release.yml`):
 
-### Portraits des agents
-Les portraits ne sont pas inclus dans l'application : elle les **télécharge toute seule au premier lancement** (quelques secondes), puis vérifie les nouveautés **une fois par semaine au plus**. En attendant, ou sans connexion, chaque agent garde une icône à ses initiales.
+- compare its SHA-256 with `SHA256SUMS.txt` (`Get-FileHash .\VALORANT-Agent-Ready-Setup.exe` in PowerShell);
+- or check the build attestation: `gh attestation verify VALORANT-Agent-Ready-Setup.exe --repo goldenarabesque/valorant-agent-ready`.
 
-- C'est le **seul accès réseau** de l'application. Tu peux le couper : *Outils avancés > Portraits des agents automatiques*. Le bouton *Mettre à jour les portraits* le relance à la main.
-- Les images publiques des agents sont récupérées sur **valorant-api.com**, une API communautaire qui sert les visuels de Riot Games, puis rangées dans `%APPDATA%\VALORANT Agent Ready\portraits\`.
-- Pendant le téléchargement, seuls `valorant-api.com` et `media.valorant-api.com` sont autorisés. Aucune donnée te concernant n'est envoyée.
-- Si un agent sorti après cette version apparaît dans la liste de l'API, il est ajouté automatiquement (visible au prochain lancement).
-- Une image à toi placée dans le dossier « icones » reste prioritaire sur le portrait téléchargé.
+### Recommended VALORANT setting
 
-### Personnalisation
-- **Mots-clés** (autre langue du client, nouvel intitulé) : *Outils avancés > Modifier les mots-clés*.
-- **Nouveaux agents** : *Ajouter des agents*. Le fichier `agents.json` se trouve dans le dossier des réglages.
-- **Icônes** : place `jett.png`, `kayo.png`… dans *Dossier des icônes*.
+*Settings > Video > General > Display Mode*: **Windowed Fullscreen**. In exclusive fullscreen, Windows may return a black capture; the app tells you if that happens.
 
-Les modifications de mots-clés et d'agents sont prises en compte au prochain lancement.
+## How detection works
 
-## Confidentialité
+1. About once a second (twice a second right after *Match found*), the app captures the VALORANT window area, scales it down to 960 px wide and keeps it in memory only.
+2. A local OCR engine (RapidOCR on ONNX Runtime, models bundled) reads the text and its position. Each keyword has to appear in the right part of the screen, in English or in the client's language (French, Spanish, German, Turkish, Italian, Polish, Portuguese). The keyword list can be edited.
+3. Several readable agent names count as a weak clue. A calibration fingerprint, if you saved one, is compared as well.
+4. The clues add up to a score between 0 and 1. Agent select is confirmed at 0.75 or more on two analyses in a row; between 0.40 and 0.75 the status is *not confirmed* and nothing is sent. There is one alert per agent select, at least 90 seconds apart.
 
-- Captures traitées **uniquement en mémoire vive, sur ton PC**. Aucune image n'est enregistrée, envoyée ou partagée.
-- **Garde réseau** : au démarrage, toute connexion réseau faite depuis le code Python de l'application est bloquée. Seule exception : le téléchargement des portraits (premier lancement, puis une fois par semaine au plus), limité à valorant-api.com et désactivable.
-- Rien n'est capturé si la détection est coupée, si VALORANT est fermé ou réduit, ou s'il n'est pas au premier plan (réglage par défaut).
-- Aucun identifiant Riot, mot de passe ni donnée de compte n'est lu ou enregistré.
-- Seuls ces éléments sont enregistrés, dans `%APPDATA%\VALORANT Agent Ready\` : `reglages.json` (agent préféré, options, empreintes de 256 bits), `alerte.wav` (le carillon généré) et, si tu les as téléchargés, les portraits.
+## Known limitations
 
-## Sécurité vis-à-vis du jeu
+- Detection rules are based on the known layout of the game screens and were validated on synthetic test screens. Translated button labels are best guesses: if detection hesitates, check the diagnostics and add the word you see, or use calibration.
+- The game has to be visible on screen. Nothing is analyzed while VALORANT is minimized or behind another window, so there is no alert while you are alt-tabbed.
+- Windows *Focus assist* / *Do not disturb* may hide notifications while you play; the card and the chime still work.
+- Expect about 1 to 2 seconds between the screen appearing and the alert, because of the double confirmation.
+- OCR takes about 100 to 400 ms per analysis on 2 CPU cores, at low priority, and pauses during the match.
+- This is a third-party tool. It doesn't interact with the game, but Riot's stance on third-party tools can change, and using it is your responsibility.
 
-L'application **ne lit ni ne modifie la mémoire du jeu**, **n'injecte aucun code**, **ne communique pas avec Vanguard** ni avec l'API locale du client Riot, et **n'envoie aucune entrée clavier ou souris**. Elle se contente de copier les pixels affichés, comme une capture d'écran, et lit le titre de la fenêtre.
+## Build from source
 
-## Limites connues
+Requires Python 3.11 to 3.13 (3.12 recommended).
 
-- **Pas encore testé sur le vrai jeu.** Les règles reposent sur la disposition connue des écrans, et le moteur a été validé sur des écrans de test qui imitent cette disposition. Les intitulés **traduits** (français, espagnol…) sont des suppositions. Au premier essai, regarde le diagnostic. Si ça hésite, ajoute le mot lu dans les mots-clés ou utilise la calibration.
-- **Le jeu doit être visible à l'écran.** Si VALORANT est réduit, caché ou en arrière-plan, rien n'est analysé, donc il n'y a pas d'alerte pendant un alt-tab.
-- **Plein écran exclusif** : la capture peut être noire et la fiche peut ne pas s'afficher par-dessus le jeu. Utilise le plein écran fenêtré.
-- L'**Assistant de concentration** de Windows (« Ne pas déranger » en jeu) peut masquer les notifications Windows. Dans ce cas, la fiche et le son restent disponibles.
-- **Délai** d'environ 1 à 2 s entre l'apparition de l'écran et l'alerte, à cause de la double confirmation.
-- **Processeur** : environ 100 à 400 ms d'OCR par analyse, sur 2 cœurs, en priorité basse, avec mise en veille pendant la partie.
-- L'écran de chargement (noms d'agents visibles) peut afficher « non confirmé ». C'est voulu, et cet état n'envoie jamais d'alerte.
-- Le garde réseau agit au niveau Python : aucune bibliothèque utilisée ne fait d'accès réseau natif.
-- Outil tiers : il n'agit pas sur le jeu, mais la position de Riot sur ce type d'outil peut évoluer. Tu restes responsable de son usage.
+```bat
+installer.bat          :: creates .venv and installs the dependencies
+lancer.bat             :: runs the app
+construire_exe.bat     :: builds dist\VALORANT Agent Ready\ with PyInstaller
+```
 
-## Tests (développeurs)
+Tests:
 
 ```bat
 .venv\Scripts\python -m pip install -r requirements-dev.txt
@@ -114,34 +102,35 @@ L'application **ne lit ni ne modifie la mémoire du jeu**, **n'injecte aucun cod
 .venv\Scripts\python -m tests.bout_en_bout
 ```
 
-La première commande installe les outils de test. `pytest` lance 23 tests : OCR sur des écrans synthétiques positifs, négatifs et ambigus, empreintes, machine à états, réglages et garde réseau et téléchargement des portraits (sur un faux serveur local).
-`bout_en_bout` affiche une série d'écrans de test en plein écran pendant environ 20 s. Il vérifie la vraie capture, la séquence Match trouvé → Sélection détectée, l'alerte unique et l'absence de fichier écrit.
+`pytest` runs 24 tests: OCR on positive, negative and ambiguous synthetic screens, fingerprints, the state machine, settings, the network guard and the portrait download (against a local fake server). `tests.bout_en_bout` shows a sequence of test screens full screen for about 20 seconds and checks real capture, the *Match found* → *Agent select detected* sequence, the single alert and that no file is written.
 
-## Publier une nouvelle version
+## Releasing
 
-Sur GitHub : *Releases > Draft a new release*, crée un tag comme `v1.3.0`, puis *Publish*. Le workflow `release.yml` lance les tests, construit l'installateur et la version portable, puis les attache à la release avec `SHA256SUMS.txt` et l'attestation de build. À chaque envoi sur `main`, le workflow `ci.yml` fait la même construction et la met à disposition 7 jours dans l'onglet *Actions*, pour tester avant de publier.
+Draft a new release on GitHub with a tag such as `v1.3.0` and publish it. `release.yml` runs the tests, builds the installer and the portable zip, and attaches them to the release with `SHA256SUMS.txt` and a build attestation. Every push to `main` runs the same build in `ci.yml` and keeps the files for 7 days under *Actions*, so you can test before releasing.
 
-## Structure
+## Project layout
 
 ```
 agent_ready/
-  app.py            démarrage, instance unique, garde réseau, priorité basse
-  capture.py        recherche de la fenêtre (titre) + capture locale (mss)
-  ocr.py            lecture de texte locale (RapidOCR / ONNX)
-  empreintes.py     calibration : empreintes de 256 bits
-  detecteur.py      scores, règles de mots-clés, machine à états
-  service.py        thread de détection
-  config.py         réglages JSON
-  agents.py         liste configurable des agents
-  son.py            carillon généré localement
-  portraits.py      téléchargement facultatif des portraits (seul accès réseau)
+  app.py            startup, single instance, network guard, low priority
+  capture.py        finds the VALORANT window (by title) and captures it locally
+  ocr.py            local text recognition (RapidOCR / ONNX)
+  empreintes.py     calibration fingerprints (256 bits)
+  detecteur.py      scores, keyword rules, state machine
+  service.py        detection thread
+  config.py         JSON settings
+  agents.py         configurable agent list
+  portraits.py      agent portrait download (the only network access)
+  son.py            locally generated chime
   donnees/          agents.json, mots_cles.json
-  ui/               interface « Protocole » (fenêtre, fiche, dialogues, icônes, thème)
-tests/              tests unitaires et test de bout en bout
-installeur/         script Inno Setup de l'installateur
-.github/workflows/  construction automatique (CI et Release)
+  ui/               "Protocole" interface: window, alert card, dialogs, icons, theme
+tests/              unit tests and end-to-end test
+installeur/         Inno Setup installer script
+.github/workflows/  CI and release builds
 ```
 
-## Licence
+## License
 
-Code sous licence MIT (voir `LICENSE`). VALORANT Agent Ready n'est ni approuvé ni soutenu par Riot Games ; Riot Games, VALORANT et tous les éléments associés sont des marques ou marques déposées de Riot Games, Inc.
+The code is released under the MIT License (see `LICENSE`).
+
+VALORANT Agent Ready isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, VALORANT and all associated properties are trademarks or registered trademarks of Riot Games, Inc. No Riot Games assets are included in this repository or in the release files.

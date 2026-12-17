@@ -1,7 +1,7 @@
 name: CI
 
-# À chaque envoi sur main : tests, puis construction de l'exe et de l'installateur
-# (téléchargeables 7 jours dans l'onglet Actions, pour tester avant une release).
+# On every push to main: run the tests, then build the executable and the
+# installer (downloadable for 7 days from the Actions tab, to test before a release).
 
 on:
   push:
@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 jobs:
-  construire:
+  build:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,15 +21,15 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: requirements*.txt
-      - name: Dépendances
+      - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements-dev.txt "pyinstaller>=6.6"
-      - name: Tests
+      - name: Test
         run: python -m pytest -q
-      - name: Construction
+      - name: Build
         shell: pwsh
-        run: .github/workflows/construire.ps1 -Version "0.0.0-ci.${{ github.run_number }}"
+        run: .github/workflows/build.ps1 -Version "0.0.0-ci.${{ github.run_number }}"
       - uses: actions/upload-artifact@v4
         with:
           name: VALORANT-Agent-Ready-test

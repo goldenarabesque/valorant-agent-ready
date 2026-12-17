@@ -1,9 +1,9 @@
 name: Release
 
-# Publier une version : sur GitHub, Releases > Draft a new release, créer un tag
-# comme v1.2.0, puis Publish. Ce workflow construit l'installateur et la version
-# portable à partir de ce code exact, et les attache à la release avec leurs
-# sommes SHA-256 et une attestation de build GitHub (vérifiable par tous).
+# To ship a version: on GitHub, Releases > Draft a new release, create a tag
+# such as v1.3.0, then Publish. This workflow builds the installer and the
+# portable zip from that exact source and attaches them to the release with
+# their SHA-256 sums and a GitHub build attestation anyone can verify.
 
 on:
   release:
@@ -24,18 +24,18 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: requirements*.txt
-      - name: Dépendances
+      - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements-dev.txt "pyinstaller>=6.6"
-      - name: Tests
+      - name: Test
         run: python -m pytest -q
-      - name: Construction
+      - name: Build
         shell: pwsh
         run: |
           $version = "${{ github.ref_name }}".TrimStart("v")
-          .github/workflows/construire.ps1 -Version $version
-      - name: Sommes de contrôle
+          .github/workflows/build.ps1 -Version $version
+      - name: Checksums
         shell: pwsh
         run: |
           Set-Location dist
@@ -43,13 +43,13 @@ jobs:
             ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } |
             Set-Content SHA256SUMS.txt -Encoding ascii
           Get-Content SHA256SUMS.txt
-      - name: Attestation de build
+      - name: Build attestation
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: |
             dist/VALORANT-Agent-Ready-Setup.exe
             dist/VALORANT-Agent-Ready-Portable.zip
-      - name: Joindre les fichiers à la release
+      - name: Attach files to the release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
