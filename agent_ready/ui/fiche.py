@@ -13,7 +13,7 @@ from PySide6.QtWidgets import QWidget
 
 from ..agents import Agent
 from ..capture import trouver_fenetre_valorant
-from . import theme
+from . import banniere, theme
 from .icones import pixmap_agent
 from .widgets import lueur, verre
 
@@ -116,23 +116,28 @@ class FicheAgent(QWidget):
         r = QRectF(self.rect()).adjusted(1, 1, -1, -1)
         forme = theme.arrondi(r, 22)
         base = QColor(a.couleur)
-        p.fillPath(forme, theme.couleur(theme.ENCRE, 238))
-        fond = QLinearGradient(r.topLeft(), r.topRight())
-        fond.setColorAt(0.0, theme.couleur(base, 70))
-        fond.setColorAt(0.6, theme.couleur(base, 10))
-        fond.setColorAt(1.0, theme.couleur(base, 0))
-        p.fillPath(forme, QBrush(fond))
-        p.save()
-        p.setClipPath(forme)
-        lueur(p, QPointF(66, r.center().y()), 110, base, 130)
-        p.restore()
+        ratio = max(self.devicePixelRatioF(), 2.0)
+        # official banner with the portrait on the right, text on the left
+        if banniere.peindre(p, forme, r, a, hauteur_corps=r.height() * 2.6, x_tete=r.right() - 84,
+                            haut=r.top() + 8, ratio=ratio, fondu=(0.5, 0.7)):
+            x = 26
+            largeur = self.width() - x - 150
+        else:
+            p.fillPath(forme, theme.couleur(theme.ENCRE, 238))
+            fond = QLinearGradient(r.topLeft(), r.topRight())
+            fond.setColorAt(0.0, theme.couleur(base, 70))
+            fond.setColorAt(0.6, theme.couleur(base, 10))
+            fond.setColorAt(1.0, theme.couleur(base, 0))
+            p.fillPath(forme, QBrush(fond))
+            p.save()
+            p.setClipPath(forme)
+            lueur(p, QPointF(66, r.center().y()), 110, base, 130)
+            p.restore()
+            taille = 84
+            p.drawPixmap(24, round((self.height() - taille) / 2) - 3, pixmap_agent(a, taille, ratio))
+            x = 24 + taille + 18
+            largeur = self.width() - x - 18
         verre(p, forme, r, 1.2)
-
-        taille = 84
-        p.drawPixmap(24, round((self.height() - taille) / 2) - 3,
-                     pixmap_agent(a, taille, max(self.devicePixelRatioF(), 2.0)))
-        x = 24 + taille + 18
-        largeur = self.width() - x - 18
         point = QPointF(x + 4, 26)
         lueur(p, point, 10, QColor(theme.VERT), 140)
         p.setPen(Qt.NoPen)

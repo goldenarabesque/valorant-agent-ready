@@ -15,10 +15,12 @@
 </p>
 
 <p align="center">
-  <img src="docs/alert-card.png" alt="The alert card shown in a corner of the screen when agent select opens" width="440">
+  <img src="docs/alert-card.png" alt="The alert card shown in a corner of the screen when agent select opens: Jett's portrait on her banner" width="440">
 </p>
 
-> Screenshots show the built-in initials icons; official agent portraits are downloaded on first launch.
+<p align="center">
+  <img src="docs/agent-profile.png" alt="Agent profile: Jett's banner, description and abilities with their default keys" width="560">
+</p>
 
 ## Features
 
@@ -26,7 +28,9 @@
 - **Never cries wolf**: when the clues are weak, the status reads *Agent select not confirmed* and no alert is sent.
 - **Alerts your way**: a Windows notification, a small card in the corner of your choice, and an optional chime. The card never takes focus and lets clicks pass through, so it can't get in the way of the game.
 - **Status at a glance**: *Waiting* → *Match found* → *Agent select detected*.
-- **Agent portraits**: downloaded on first launch and refreshed at most once a week, so new agents show up on their own. This can be turned off.
+- **Official agent art, built in**: every agent's icon, portrait and banner, in their official colors, ships with the app. Nothing to download, it works offline from the first launch.
+- **Agent profiles**: click the favorite agent card, or double-click an agent, to see their banner, description and abilities with their default keys (C, Q, E, X).
+- **New agents on their own**: once a week the app checks for agents released after your version and adds them with their profile. This can be turned off.
 - **Stays out of the way**: low CPU priority, sleeps during the match, lives next to the clock, and starts minimized if you want.
 - **Optional calibration**: teach it your agent select screen in one click. It stores a 256-bit fingerprint of the screen layout, never an image.
 - **Live diagnostics**: see the scores and the text it reads, or test it on one of your own screenshots.
@@ -43,9 +47,9 @@ VALORANT Agent Ready is a notification tool, nothing more:
 
 - Screen captures are analyzed **in memory on your PC** and discarded right away. Nothing is saved, uploaded or shared.
 - Nothing is captured while detection is off, while VALORANT is closed or minimized, or (by default) while it isn't the foreground window.
-- A **network guard** blocks every connection the app could make. The one exception is the agent portrait download from `valorant-api.com`, which sends nothing about you and can be turned off in *Advanced tools*.
+- A **network guard** blocks every connection the app could make. The one exception is the weekly check for new agents on `valorant-api.com`, which sends nothing about you and can be turned off in *Advanced tools*.
 - Riot IDs, passwords and account data are never read or stored.
-- Everything the app keeps lives in `%APPDATA%\VALORANT Agent Ready\`: your settings, optional calibration fingerprints, the agent portraits and the generated chime.
+- Everything the app keeps lives in `%APPDATA%\VALORANT Agent Ready\`: your settings, optional calibration fingerprints, agents released after your version and the generated chime.
 
 ## Download
 
@@ -89,7 +93,7 @@ Tests:
 .venv\Scripts\python -m tests.bout_en_bout
 ```
 
-`pytest` runs 24 tests: OCR on positive, negative and ambiguous synthetic screens, fingerprints, the state machine, settings, the network guard and the portrait download (against a local fake server). `tests.bout_en_bout` shows a sequence of test screens full screen for about 20 seconds and checks real capture, the *Match found* → *Agent select detected* sequence, the single alert and that no file is written.
+`pytest` runs 31 tests: OCR on positive, negative and ambiguous synthetic screens, fingerprints, the state machine, settings, the network guard, the bundled agent profiles and images, and the check for new agents (against a local fake server). `tests.bout_en_bout` shows a sequence of test screens full screen for about 20 seconds and checks real capture, the *Match found* → *Agent select detected* sequence, the single alert and that no file is written.
 
 ## Releasing
 
@@ -107,10 +111,13 @@ agent_ready/
   service.py        detection thread
   config.py         JSON settings
   agents.py         configurable agent list
-  portraits.py      agent portrait download (the only network access)
+  profils.py        agent profiles: description, abilities, official colors, images
+  portraits.py      weekly check for new agents (the only network access)
   son.py            locally generated chime
-  donnees/          agents.json, mots_cles.json
-  ui/               "Protocole" interface: window, alert card, dialogs, icons, theme
+  donnees/          agents.json, mots_cles.json, profils.json
+    agents/<key>/   official icon, portrait, name artwork and ability icons
+    roles/          official role icons
+  ui/               "Protocole" interface: window, alert card, agent banners and profile, dialogs, icons, theme
 tests/              unit tests and end-to-end test
 installeur/         Inno Setup installer script
 .github/workflows/  CI and release builds
@@ -120,4 +127,6 @@ installeur/         Inno Setup installer script
 
 The code is released under the MIT License (see `LICENSE`).
 
-VALORANT Agent Ready isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, VALORANT and all associated properties are trademarks or registered trademarks of Riot Games, Inc. No Riot Games assets are included in this repository or in the release files.
+The agent names, descriptions and images in `agent_ready/donnees/agents/`, `agent_ready/donnees/roles/` and `agent_ready/donnees/profils.json` are the property of Riot Games. They come from [valorant-api.com](https://valorant-api.com), are used in a free, unofficial fan project and are not covered by the MIT License.
+
+VALORANT Agent Ready isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, VALORANT and all associated properties are trademarks or registered trademarks of Riot Games, Inc.

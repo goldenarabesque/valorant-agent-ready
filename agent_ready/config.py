@@ -59,7 +59,7 @@ class Reglages:
     # Window
     fenetre: str = "normale"
 
-    # Agent portraits (downloaded on first launch, refreshed weekly)
+    # Weekly check for agents released after this version (profiles and images are bundled)
     portraits_auto: bool = True
     portraits_maj: str = ""                 # date of the last successful download (YYYY-MM-DD)
 

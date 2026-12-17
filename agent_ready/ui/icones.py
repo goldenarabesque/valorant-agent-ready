@@ -1,7 +1,7 @@
-"""Icons drawn by the app in the "Protocole 2027" style (no official artwork bundled).
+"""Agent icons in the "Protocole 2027" style: the official icon on a gradient tile, or initials.
 
-Tu peux utiliser tes propres images : place `jett.png`, `kayo.png`… dans le
-"icones" settings folder (Advanced tools > Icons folder).
+You can use your own images: put `jett.png`, `kayo.png`… in the "icones"
+settings folder (Advanced tools > Icons folder).
 """
 
 from __future__ import annotations
@@ -14,6 +14,7 @@ from PySide6.QtGui import QBrush, QColor, QIcon, QLinearGradient, QPainter, QPai
 
 from ..agents import COULEURS_ROLES, Agent
 from ..config import dossier_config
+from ..profils import chemin_image
 from . import theme
 
 EXTENSIONS = (".png", ".jpg", ".jpeg", ".webp")
@@ -26,13 +27,17 @@ def dossier_icones() -> Path:
 
 
 def _image_perso(agent: Agent) -> Path | None:
-    """Your own image ("icones" folder) first, otherwise the downloaded portrait ("portraits" folder)."""
+    """Your own image ("icones" folder) first, then the official icon (bundled or downloaded for a
+    newer agent), then a portrait downloaded by an older version ("portraits" folder)."""
     for ext in EXTENSIONS:
         chemin = dossier_icones() / f"{agent.cle}{ext}"
         if chemin.exists():
             return chemin
-    portrait = dossier_config() / "portraits" / f"{agent.cle}.png"
-    return portrait if portrait.exists() else None
+    officielle = chemin_image(agent.cle, "icon")
+    if officielle:
+        return officielle
+    ancien = dossier_config() / "portraits" / f"{agent.cle}.png"
+    return ancien if ancien.exists() else None
 
 
 def hachures(p: QPainter, zone: QPainterPath, couleur: QColor, pas: float, epaisseur: float = 1.0) -> None:

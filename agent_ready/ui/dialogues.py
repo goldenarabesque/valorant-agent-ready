@@ -59,18 +59,20 @@ by default, <b>in the foreground</b>.</li>
 <h3 class="non">03 WHAT IT NEVER DOES</h3>
 <ul>
 <li><b>Save, send or share an image.</b> Each capture is analyzed in memory, then discarded.
-A network guard blocks every connection, except the portrait download described below.</li>
+A network guard blocks every connection, except the check for new agents described below.</li>
 <li>Read or change game memory, inject code, or talk to Vanguard or the Riot Client's API.</li>
 <li>Click, press a key, accept a match or lock an agent: <b>you do everything yourself</b>.</li>
 <li>Store your Riot ID, your password or any account data.</li>
 </ul>
-<h3><span class="num">04 </span>ONLY NETWORK ACCESS: AGENT PORTRAITS</h3>
-<p>On first launch, then at most once a week, the app fetches the <b>public agent images</b> from
-<b>valorant-api.com</b>. Nothing about you is sent (no capture, no ID, no setting), and every other site stays
-blocked. You can turn it off: <i>Advanced tools &gt; Automatic agent portraits</i>.</p>
+<h3><span class="num">04 </span>ONLY NETWORK ACCESS: NEW AGENTS</h3>
+<p>Agent profiles and images are <b>included with the app</b>. On first launch, then at most once a week, it reads
+the <b>public agent list</b> from <b>valorant-api.com</b> and downloads only agents released after this version.
+Nothing about you is sent (no capture, no ID, no setting), and every other site stays blocked.
+You can turn it off: <i>Advanced tools &gt; Automatic check for new agents</i>.</p>
 <h3 class="ok">05 WHAT IS STORED ON YOUR PC</h3>
 <p>In <code>%APPDATA%\\{NOM_APP}</code>: your favorite agent, your settings and, if you calibrate,
-256-bit fingerprints (a string of 0s and 1s, not an image), plus the portraits if they were downloaded.</p>
+256-bit fingerprints (a string of 0s and 1s, not an image), plus the images of any agent released after
+this version.</p>
 <p>You can turn detection off at any time with the switch or from the icon next to the clock.</p>
 """
 
@@ -146,21 +148,22 @@ class DialoguePortraits(QDialog):
         super().__init__(parent)
         from ..portraits import MENTION_RIOT
 
-        self.setWindowTitle("Official agent portraits")
+        self.setWindowTitle("Check for new agents")
         self.setMinimumWidth(520)
         boite = QVBoxLayout(self)
         boite.setContentsMargins(22, 20, 22, 18)
         boite.setSpacing(12)
-        surtitre = QLabel("ONE-TIME DOWNLOAD")
+        surtitre = QLabel("OPTIONAL CHECK")
         surtitre.setFont(theme.police(8.6, 800, titre=True, espacement=2.4))
         surtitre.setStyleSheet(f"color: {theme.ROUGE};")
         boite.addWidget(surtitre)
-        titre = QLabel("GET THE AGENT PORTRAITS")
+        titre = QLabel("CHECK FOR NEW AGENTS")
         titre.setFont(theme.police(17, 800, titre=True, espacement=1.2))
         boite.addWidget(titre)
         texte = QLabel(
-            "The app will download the public agent images from <b>valorant-api.com</b> once "
-            "(about 30 images, under 2 MB) and keep them in your settings folder."
+            "Every agent available when this version was built is already included. The app will read the "
+            "public agent list from <b>valorant-api.com</b> and download only agents released since then "
+            "(profile and images, under 2 MB per agent), into your settings folder."
             "<br><br>Nothing about you is sent: no screenshot, no ID, no setting. "
             "Only valorant-api.com and media.valorant-api.com are allowed during the download, "
             "then the app goes fully offline again."
@@ -176,7 +179,7 @@ class DialoguePortraits(QDialog):
         boutons.addStretch(1)
         annuler = BoutonTactique("Cancel", "secondaire")
         annuler.clicked.connect(self.reject)
-        valider = BoutonTactique("Download", "primaire")
+        valider = BoutonTactique("Check now", "primaire")
         valider.clicked.connect(self.accept)
         boutons.addWidget(annuler)
         boutons.addWidget(valider)
@@ -305,7 +308,7 @@ class DialogueAvance(QDialog):
             ("Edit keywords", self._ouvrir_mots_cles),
             ("Add agents", self._ouvrir_agents),
             ("Icons folder", lambda: self._ouvrir(dossier_icones())),
-            ("Update portraits", self.f.telecharger_portraits),
+            ("Check for new agents", self.f.telecharger_portraits),
             ("Settings folder", lambda: self._ouvrir(dossier_config())),
         )):
             b = BoutonTactique(texte, "secondaire")
@@ -316,9 +319,9 @@ class DialogueAvance(QDialog):
         self._int_portraits.definir(self.f.reglages.portraits_auto)
         self._int_portraits.toggled.connect(self.f.changer_portraits_auto)
         b4.addWidget(LigneReglage(
-            "Automatic agent portraits",
-            "Downloads the public agent images on first launch, then checks for new ones once a week "
-            "(valorant-api.com). The app's only network access; nothing about you is sent.",
+            "Automatic check for new agents",
+            "Agent profiles and images are included with the app. Once a week, checks valorant-api.com for "
+            "agents released since this version. The app's only network access; nothing about you is sent.",
             self._int_portraits,
         ))
         note = QLabel("Keyword and agent changes apply at the next launch.")

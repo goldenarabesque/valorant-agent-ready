@@ -11,6 +11,7 @@ from PySide6.QtCore import (
     QSize,
     Qt,
     QVariantAnimation,
+    Signal,
 )
 from PySide6.QtGui import (
     QBrush,
@@ -37,7 +38,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..agents import COULEURS_ROLES, Agent
-from . import theme
+from . import banniere, theme
 from .icones import losange_role, pixmap_agent
 
 
@@ -463,18 +464,51 @@ class EtapesEtat(QWidget):
 
 
 # ------------------------------------------------------------ favorite agent
+def puce_role(p: QPainter, role: str, x: float, y: float) -> float:
+    """Role chip (badge + name); returns its width."""
+    role_col = QColor(COULEURS_ROLES.get(role, theme.ROUGE))
+    f_role = theme.police(8.8, 700)
+    p.setFont(f_role)
+    largeur = QFontMetrics(f_role).horizontalAdvance(role) + 38
+    puce = QRectF(x, y, largeur, 26)
+    p.setPen(QPen(theme.couleur(role_col, 120), 1))
+    p.setBrush(theme.couleur(role_col, 34))
+    p.drawRoundedRect(puce, 13, 13)
+    losange_role(p, role, QPointF(x + 14, y + 13), 7)
+    p.setPen(role_col)
+    p.drawText(puce.adjusted(26, 0, 0, 0), Qt.AlignLeft | Qt.AlignVCenter, role)
+    return largeur
+
+
 class ApercuAgent(QWidget):
-    """Hero card for the favorite agent."""
+    """Hero card for the favorite agent: official banner and portrait. Click to open the profile."""
+
+    profil_demande = Signal()
 
     def __init__(self) -> None:
         super().__init__()
         self._agent: Agent | None = None
+        self._survol = False
         self.setFixedHeight(150)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self.setCursor(Qt.PointingHandCursor)
+        self.setToolTip("See the agent's profile and abilities")
 
     def definir(self, agent: Agent | None) -> None:
         self._agent = agent
         self.update()
+
+    def enterEvent(self, _evt) -> None:  # noqa: N802 - Qt API
+        self._survol = True
+        self.update()
+
+    def leaveEvent(self, _evt) -> None:  # noqa: N802 - Qt API
+        self._survol = False
+        self.update()
+
+    def mouseReleaseEvent(self, evt) -> None:  # noqa: N802 - Qt API
+        if evt.button() == Qt.LeftButton and self.rect().contains(evt.position().toPoint()) and self._agent:
+            self.profil_demande.emit()
 
     def paintEvent(self, _evt) -> None:
         if not self._agent:
@@ -485,41 +519,50 @@ class ApercuAgent(QWidget):
         r = QRectF(self.rect()).adjusted(1, 1, -1, -1)
         forme = theme.arrondi(r, theme.RAYON)
         base = QColor(a.couleur)
-        fond = QLinearGradient(r.topLeft(), r.topRight())
-        fond.setColorAt(0.0, theme.couleur(base, 70))
-        fond.setColorAt(0.55, theme.couleur(base, 18))
-        fond.setColorAt(1.0, theme.couleur(base, 4))
-        p.fillPath(forme, theme.couleur(theme.ENCRE, 170))
-        p.fillPath(forme, QBrush(fond))
-        p.save()
-        p.setClipPath(forme)
-        lueur(p, QPointF(76, r.center().y()), 120, base, 120)
-        nom_filigrane(p, a.nom.upper(), r.right() - 10, r.bottom() + 18, 66, theme.couleur(base, 60))
-        p.restore()
-        verre(p, forme, r, 0.9)
+        ratio = max(self.devicePixelRatioF(), 2.0)
 
-        taille = 108
-        y_icone = round((self.height() - taille) / 2)
-        p.drawPixmap(22, y_icone, pixmap_agent(a, taille, max(self.devicePixelRatioF(), 2.0)))
-        x = 22 + taille + 22
+        avec_portrait = banniere.peindre(
+            p, forme, r, a, hauteur_corps=r.height() * 2.7, x_tete=r.right() - min(150.0, r.width() * 0.24),
+            haut=r.top() + 12, ratio=ratio, fondu=(0.42, 0.62),
+        )
+        if avec_portrait:
+            x = r.left() + 24
+        else:
+            # no official portrait (agent added by hand): gradient, watermark and icon tile
+            fond = QLinearGradient(r.topLeft(), r.topRight())
+            fond.setColorAt(0.0, theme.couleur(base, 70))
+            fond.setColorAt(0.55, theme.couleur(base, 18))
+            fond.setColorAt(1.0, theme.couleur(base, 4))
+            p.fillPath(forme, theme.couleur(theme.ENCRE, 170))
+            p.fillPath(forme, QBrush(fond))
+            p.save()
+            p.setClipPath(forme)
+            lueur(p, QPointF(76, r.center().y()), 120, base, 120)
+            nom_filigrane(p, a.nom.upper(), r.right() - 10, r.bottom() + 18, 66, theme.couleur(base, 60))
+            p.restore()
+            taille = 108
+            p.drawPixmap(22, round((self.height() - taille) / 2), pixmap_agent(a, taille, ratio))
+            x = 22 + taille + 22
+        verre(p, forme, r, 1.2 if self._survol else 0.9)
+
         p.setPen(QColor(theme.GRIS))
         p.setFont(theme.police(9, 600))
         p.drawText(QRectF(x, 24, 300, 18), Qt.AlignLeft | Qt.AlignVCenter, "Favorite agent")
         p.setPen(QColor(theme.CREME))
         p.setFont(theme.police(30, 800, titre=True, espacement=-0.5))
         p.drawText(QRectF(x, 42, self.width() - x - 16, 52), Qt.AlignLeft | Qt.AlignVCenter, a.nom)
+        largeur_role = puce_role(p, a.role, x, 100)
 
-        role_col = QColor(COULEURS_ROLES.get(a.role, theme.ROUGE))
-        f_role = theme.police(8.8, 700)
-        p.setFont(f_role)
-        largeur_role = QFontMetrics(f_role).horizontalAdvance(a.role) + 38
-        puce = QRectF(x, 100, largeur_role, 26)
-        p.setPen(QPen(theme.couleur(role_col, 120), 1))
-        p.setBrush(theme.couleur(role_col, 34))
-        p.drawRoundedRect(puce, 13, 13)
-        losange_role(p, a.role, QPointF(x + 14, 113), 7)
-        p.setPen(role_col)
-        p.drawText(puce.adjusted(26, 0, 0, 0), Qt.AlignLeft | Qt.AlignVCenter, a.role)
+        # "Profile" affordance
+        f_lien = theme.police(8.8, 700)
+        p.setFont(f_lien)
+        texte = "Profile  \u203a"
+        lien = QRectF(x + largeur_role + 8, 100, QFontMetrics(f_lien).horizontalAdvance(texte) + 26, 26)
+        p.setPen(QPen(QColor(255, 255, 255, 90 if self._survol else 46), 1))
+        p.setBrush(QColor(255, 255, 255, 30 if self._survol else 14))
+        p.drawRoundedRect(lien, 13, 13)
+        p.setPen(QColor(theme.CREME) if self._survol else QColor("#C2CADA"))
+        p.drawText(lien, Qt.AlignCenter, texte)
 
 
 # ------------------------------------------------------------ agent grid
