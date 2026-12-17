@@ -142,7 +142,8 @@ def pixmap_agent(agent: Agent, taille: int, ratio: float = 1.0) -> QPixmap:
 
 
 def pixmap_app(taille: int = 64) -> QPixmap:
-    """App icon: rounded red-to-pink tile, reticle ring and a "ready" check mark."""
+    """App icon: rounded red-to-pink tile, a padlock snapping shut with a "ready" check mark,
+    and speed lines. At 24 px and below the speed lines go and the padlock is centered."""
     px = QPixmap(taille, taille)
     px.fill(Qt.transparent)
     p = QPainter(px)
@@ -155,15 +156,40 @@ def pixmap_app(taille: int = 64) -> QPixmap:
     lumiere.setColorAt(0.0, QColor(255, 255, 255, 70))
     lumiere.setColorAt(1.0, QColor(255, 255, 255, 0))
     p.fillPath(forme, QBrush(lumiere))
+
     blanc = QColor("white")
-    c = rect.center()
-    rayon = t * 0.28
-    p.setPen(QPen(theme.couleur(blanc, 150), max(1.4, t * 0.055), Qt.SolidLine, Qt.RoundCap))
+    petit = taille <= 24
+    cx = t * (0.5 if petit else 0.58)
+    u = t * (1.08 if petit else 1.0)
+    # padlock body
+    largeur, hauteur = 0.42 * u, 0.33 * u
+    corps = QRectF(cx - largeur / 2, t * 0.58 - hauteur * 0.2, largeur, hauteur)
+    # closed shackle
+    rayon = 0.118 * u
+    epaisseur = max(1.6, 0.075 * u)
+    haut = corps.top() - 0.10 * u
+    anse = QPainterPath()
+    anse.moveTo(QPointF(cx - rayon, corps.top() + epaisseur * 0.2))
+    anse.lineTo(QPointF(cx - rayon, haut))
+    anse.arcTo(QRectF(cx - rayon, haut - rayon, 2 * rayon, 2 * rayon), 180, -180)
+    anse.lineTo(QPointF(cx + rayon, corps.top() + epaisseur * 0.2))
+    p.setPen(QPen(blanc, epaisseur, Qt.SolidLine, Qt.FlatCap, Qt.RoundJoin))
     p.setBrush(Qt.NoBrush)
-    for angle in (20, 110, 200, 290):  # reticle ring, four arcs
-        p.drawArc(QRectF(c.x() - rayon, c.y() - rayon, 2 * rayon, 2 * rayon), angle * 16, 50 * 16)
-    p.setPen(QPen(blanc, max(2.0, t * 0.1), Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
-    p.drawPolyline(QPolygonF([QPointF(t * 0.34, t * 0.52), QPointF(t * 0.46, t * 0.63), QPointF(t * 0.68, t * 0.39)]))
+    p.drawPath(anse)
+    p.setPen(Qt.NoPen)
+    p.setBrush(blanc)
+    p.drawRoundedRect(corps, largeur * 0.2, largeur * 0.2)
+    # "ready" check mark in the body
+    x, y, w, h = corps.left(), corps.top(), corps.width(), corps.height()
+    p.setPen(QPen(QColor("#C3164F"), max(1.4, t * 0.06), Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+    p.setBrush(Qt.NoBrush)
+    p.drawPolyline(QPolygonF([QPointF(x + 0.27 * w, y + 0.52 * h), QPointF(x + 0.44 * w, y + 0.70 * h),
+                              QPointF(x + 0.74 * w, y + 0.34 * h)]))
+    if not petit:
+        # speed lines: it locks in an instant
+        p.setPen(QPen(theme.couleur(blanc, 170), max(1.2, t * 0.05), Qt.SolidLine, Qt.RoundCap))
+        for ligne, depart in ((0.50, 0.17), (0.60, 0.12), (0.70, 0.20)):
+            p.drawLine(QPointF(depart * t, ligne * t), QPointF(0.31 * t, ligne * t))
     p.end()
     return px
 
