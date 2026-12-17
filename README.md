@@ -2,10 +2,10 @@
 
 **Never miss your main.** A lightweight Windows assistant that reminds you of your favorite agent the moment VALORANT's agent select opens. It only informs: you always pick and lock your agent yourself.
 
-**Coming soon.** VALORANT Agent Ready isn't available for download yet.
+**[Download for Windows](https://github.com/goldenarabesque/valorant-agent-ready/releases/latest/download/VALORANT-Agent-Ready-Setup.exe)** · free · Windows 10 and 11 · [all versions](https://github.com/goldenarabesque/valorant-agent-ready/releases)
 
 <p align="center">
-  <img src="https://img.shields.io/badge/status-coming%20soon-ff4655?style=flat-square&labelColor=0f1923" alt="Status: coming soon">
+  <a href="https://github.com/goldenarabesque/valorant-agent-ready/releases/latest"><img src="https://img.shields.io/github/v/release/goldenarabesque/valorant-agent-ready?style=flat-square&labelColor=0f1923&color=ff4655" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-ff4655?style=flat-square&labelColor=0f1923" alt="Windows 10 and 11">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/goldenarabesque/valorant-agent-ready?style=flat-square&labelColor=0f1923&color=ff4655" alt="MIT License"></a>
 </p>
@@ -53,7 +53,21 @@ VALORANT Agent Ready is a notification tool, nothing more:
 
 ## Download
 
-**Coming soon.** The first public release is being prepared. Watch or star the repository to be notified when it's out.
+| | |
+|---|---|
+| **[Installer](https://github.com/goldenarabesque/valorant-agent-ready/releases/latest/download/VALORANT-Agent-Ready-Setup.exe)** (recommended) | Installs for your Windows account only, no admin rights needed. Adds a Start menu shortcut (desktop shortcut optional) and an uninstaller in *Settings > Apps*. |
+| **[Portable version](https://github.com/goldenarabesque/valorant-agent-ready/releases/latest/download/VALORANT-Agent-Ready-Portable.zip)** | Unzip anywhere and run `VALORANT Agent Ready.exe`. Nothing is installed. |
+
+Both links always point to the [latest release](https://github.com/goldenarabesque/valorant-agent-ready/releases/latest). To update, install the new version over the old one: your settings are kept.
+
+**Windows SmartScreen.** The app isn't code-signed, so the first time Windows may show *Windows protected your PC*. Click **More info**, then **Run anyway**.
+
+**Check your download (optional).** Each release lists the SHA-256 of its files in `SHA256SUMS.txt`, and comes with a GitHub build attestation proving it was built by this repository's workflow from the published source:
+
+```bat
+certutil -hashfile VALORANT-Agent-Ready-Setup.exe SHA256
+gh attestation verify VALORANT-Agent-Ready-Setup.exe -R goldenarabesque/valorant-agent-ready
+```
 
 ### Recommended VALORANT setting
 
