@@ -12,6 +12,7 @@ from agent_ready.detecteur import charger_regles
 from agent_ready.ui import theme
 from agent_ready.ui.fenetre import FenetrePrincipale
 from agent_ready.ui.dialogues import DialogueAvance, DialogueConfidentialite
+from agent_ready.ui.profil import DialogueProfil
 
 garde_reseau.activer()
 sortie = sys.argv[1] if len(sys.argv) > 1 else os.path.join(tempfile.gettempdir(), "apercu_agent_ready")
@@ -32,6 +33,9 @@ def capturer():
     f.fiche.setWindowOpacity(1.0); f.fiche.grab().save(f"{sortie}/fiche.png")
     d = DialogueConfidentialite(f, activation=True); d.resize(600, 620); d.show(); app.processEvents(); d.grab().save(f"{sortie}/confidentialite.png"); d.close()
     a = DialogueAvance(f); a.resize(700, 1180); a.show(); app.processEvents(); a.grab().save(f"{sortie}/avance.png"); a.close()
+    for nom in ("Jett", "Omen", "KAY/O"):
+        d = DialogueProfil(next(x for x in f.agents if x.nom == nom), f); d.resize(760, 740); d.show(); app.processEvents()
+        d.grab().save(f"{sortie}/profil_{nom.replace('/', '')}.png"); d.close()
     f.quitter()
 QTimer.singleShot(300, capturer)
 app.exec()

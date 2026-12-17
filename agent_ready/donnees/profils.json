@@ -1,0 +1,1337 @@
+{
+  "_help": "Agent profiles shown in the app (English). Images live in donnees/agents/<key>/. Source: valorant-api.com (en-US), December 2026.",
+  "_riot": "Agent names, descriptions and images are the property of Riot Games. They are not covered by this repository's MIT license.",
+  "version": "2026-12",
+  "agents": [
+    {
+      "nom": "Astra",
+      "uuid": "41fb69c1-4189-7b37-f117-bcaf1e96f1bf",
+      "role": "Controller",
+      "description": "Ghanaian Agent Astra harnesses the energies of the cosmos to reshape battlefields to her whim. With full command of her astral form and a talent for deep strategic foresight, she's always eons ahead of her enemy's next move.",
+      "couleurs": [
+        "#26146C",
+        "#0F1923",
+        "#5210C6",
+        "#0F1923"
+      ],
+      "competences": [
+        {
+          "emplacement": "Grenade",
+          "touche": "C",
+          "nom": "Gravity Well",
+          "description": "ACTIVATE a Star to create a zone that pulls all players to the center, exploding and applying vulnerable to all players.",
+          "icone": "abilities/grenade.png"
+        },
+        {
+          "emplacement": "Ability1",
+          "touche": "Q",
+          "nom": "Nova Pulse",
+          "description": "ACTIVATE a Star to detonate it, concussing all players hit.",
+          "icone": "abilities/ability1.png"
+        },
+        {
+          "emplacement": "Ability2",
+          "touche": "E",
+          "nom": "Nebula",
+          "description": "ACTIVATE a Star to transform it into a smoke.",
+          "icone": "abilities/ability2.png"
+        },
+        {
+          "emplacement": "Ultimate",
+          "touche": "X",
+          "nom": "Cosmic Divide",
+          "description": "ENTER Astral Form. ALT FIRE to EQUIP Cosmic Divide. FIRE to set, pivot and FIRE again to create an indestructible wall that blocks audio.",
+          "icone": "abilities/ultimate.png"
+        },
+        {
+          "emplacement": "Passive",
+          "touche": "Passive",
+          "nom": "Astral Form",
+          "description": "ACTIVATE ULTIMATE to ENTER Astral Form. FIRE to cast Stars.\n\nINTERACT to recall a Star. Recalling a Star forms a brief smoke.",
+          "icone": "abilities/passive.png"
+        }
+      ]
+    },
+    {
+      "nom": "Breach",
+      "uuid": "5f8d3a7f-467b-97f3-062c-13acf203c006",
+      "role": "Initiator",
+      "description": "The bionic Swede Breach fires powerful, targeted kinetic blasts to aggressively clear a path through enemy ground. The damage and disruption he inflicts ensures no fight is ever fair.",
+      "couleurs": [
+        "#81331A",
+        "#0F1923",
+        "#523A23",
+        "#0F1923"
+      ],
+      "competences": [
+        {
+          "emplacement": "Grenade",
+          "touche": "C",
+          "nom": "Aftershock",
+          "description": "EQUIP Aftershock. FIRE to send a zone through a wall, exploding to repeatedly deal damage to all players.",
+          "icone": "abilities/grenade.png"
+        },
+        {
+          "emplacement": "Ability1",
+          "touche": "Q",
+          "nom": "Flashpoint",
+          "description": "EQUIP a Flashpoint. FIRE to send it through a wall, exploding to flash all players looking at it.",
+          "icone": "abilities/ability1.png"
+        },
+        {
+          "emplacement": "Ability2",
+          "touche": "E",
+          "nom": "Fault Line",
+          "description": "EQUIP Fault Line. HOLD FIRE to increase distance. RELEASE to detonate a zone that concusses all players.",
+          "icone": "abilities/ability2.png"
+        },
+        {
+          "emplacement": "Ultimate",
+          "touche": "X",
+          "nom": "Rolling Thunder",
+          "description": "EQUIP Rolling Thunder. FIRE to send forward a wave that concusses and knocks up all players.",
+          "icone": "abilities/ultimate.png"
+        }
+      ]
+    },
+    {
+      "nom": "Brimstone",
+      "uuid": "9f0d8ba9-4140-b941-57d3-a7ad57c6b417",
+      "role": "Controller",
+      "description": "Joining from the U.S.A., Brimstone's orbital arsenal ensures his squad always has the advantage. His ability to deliver utility precisely and safely make him the unmatched boots-on-the-ground commander.",
+      "couleurs": [
+        "#363C4F",
+        "#0F1923",
+        "#211D21",
+        "#0F1923"
+      ],
+      "competences": [
+        {
+          "emplacement": "Grenade",
+          "touche": "C",
+          "nom": "Stim Beacon",
+          "description": "INSTANTLY throw a Stim Beacon. On landing, create a zone that grants combat stim and haste to allies.",
+          "icone": "abilities/grenade.png"
+        },
+        {
+          "emplacement": "Ability1",
+          "touche": "Q",
+          "nom": "Incendiary",
+          "description": "EQUIP Incendiary. FIRE to launch. On landing, create a zone that deals damage to all players.",
+          "icone": "abilities/ability1.png"
+        },
+        {
+          "emplacement": "Ability2",
+          "touche": "E",
+          "nom": "Sky Smoke",
+          "description": "EQUIP a tactical map. FIRE to set smoke locations. ALT FIRE to cast smokes.",
+          "icone": "abilities/ability2.png"
+        },
+        {
+          "emplacement": "Ultimate",
+          "touche": "X",
+          "nom": "Orbital Strike",
+          "description": "EQUIP a tactical map. FIRE to cast an Orbital Strike at a location, dealing high damage over time to all players.",
+          "icone": "abilities/ultimate.png"
+        }
+      ]
+    },
+    {
+      "nom": "Chamber",
+      "uuid": "22697a3d-45bf-8dd7-4fec-84a9e28c69d7",
+      "role": "Sentinel",
+      "description": "Well-dressed and well-armed, French weapons designer Chamber expels aggressors with deadly precision. He leverages his custom arsenal to hold the line and pick off enemies from afar, with a contingency built for every plan.",
+      "couleurs": [
+        "#20435B",
+        "#0F1923",
+        "#372D2B",
+        "#0F1923"
+      ],
+      "competences": [
+        {
+          "emplacement": "Grenade",
+          "touche": "C",
+          "nom": "Trademark",
+          "description": "EQUIP a destructible Trademark. FIRE to place. Triggers on nearby visible enemies in range, creating a zone that slows all players.\n\nCan be recalled.",
+          "icone": "abilities/grenade.png"
+        },
+        {
+          "emplacement": "Ability1",
+          "touche": "Q",
+          "nom": "Headhunter",
+          "description": "EQUIP Headhunter. FIRE to shoot. ALT FIRE to aim down sights.",
+          "icone": "abilities/ability1.png"
+        },
+        {
+          "emplacement": "Ability2",
+          "touche": "E",
+          "nom": "Rendezvous",
+          "description": "EQUIP a destructible Rendezvous. FIRE to place. While in range, REACTIVATE to instantly teleport to it.\n\nCan be recalled.",
+          "icone": "abilities/ability2.png"
+        },
+        {
+          "emplacement": "Ultimate",
+          "touche": "X",
+          "nom": "Tour De Force",
+          "description": "ACTIVATE to access a sniper rifle that deals lethal damage with direct hits to the upper body.\n\nFIRE to shoot. ALT FIRE to aim down sights. On kills, create a zone that slows all players.",
+          "icone": "abilities/ultimate.png"
+        }
+      ]
+    },
+    {
+      "nom": "Clove",
+      "uuid": "1dbf2edd-4729-0984-3115-daa5eed44993",
+      "role": "Controller",
+      "description": "Scottish troublemaker Clove makes mischief for enemies in both the heat of combat and the cold of death. The young immortal keeps foes guessing, even from beyond the grave, their return to the living only ever a moment away.",
+      "couleurs": [
+        "#4B1D80",
+        "#0F1923",
+        "#C347C7",
+        "#0F1923"
+      ],
+      "competences": [
+        {
+          "emplacement": "Grenade",
+          "touche": "C",
+          "nom": "Pick-me-up",
+          "description": "ACTIVATE on a targeted dead enemy that you damaged or killed to gain haste and overheal.",
+          "icone": "abilities/grenade.png"
+        },
+        {
+          "emplacement": "Ability1",
+          "touche": "Q",
+          "nom": "Meddle",
+          "description": "EQUIP Meddle. FIRE to throw. Explodes on landing, decaying all players.",
+          "icone": "abilities/ability1.png"
+        },
+        {
+          "emplacement": "Ability2",
+          "touche": "E",
+          "nom": "Ruse",
+          "description": "EQUIP a tactical map. FIRE to set smoke locations. ALT FIRE to cast smokes.\n\nWhile dead, Clove can access Ruse to cast brief smokes.",
+          "icone": "abilities/ability2.png"
+        },
+        {
+          "emplacement": "Ultimate",
+          "touche": "X",
+          "nom": "Not Dead Yet",
+          "description": "On death, ACTIVATE to channel a self-resurrect. During the channel, Clove is intangible. REACTIVATE to end the channel early. Once resurrected, secure a kill or damaging assist to stay alive.",
+          "icone": "abilities/ultimate.png"
+        }
+      ]
+    },
+    {
+      "nom": "Cypher",
+      "uuid": "117ed9e3-49f3-6512-3ccf-0cada7e3823b",
+      "role": "Sentinel",
+      "description": "The Moroccan information broker, Cypher is a one-man surveillance network who keeps tabs on the enemy's every move. No secret is safe. No maneuver goes unseen. Cypher is always watching.",
+      "couleurs": [
+        "#2F5078",
+        "#0F1923",
+        "#3F3F6C",
+        "#0F1923"
+      ],
+      "competences": [
+        {
+          "emplacement": "Grenade",
+          "touche": "C",
+          "nom": "Trapwire",
+          "description": "EQUIP a destructible Trapwire. FIRE to place a wire between surfaces. Trapwire stealths after placement. Triggers when enemies come in contact, tethering enemies, and after a delay, revealing them if Trapwire is not destroyed.\n\nCan be picked up.",
+          "icone": "abilities/grenade.png"
+        },
+        {
+          "emplacement": "Ability1",
+          "touche": "Q",
+          "nom": "Cyber Cage",
+          "description": "INSTANTLY throw a Cyber Cage. INTERACT to create a vision-blocking cylinder that plays an audio cue when enemies come in contact.\n\nCan be picked up during BUY PHASE.",
+          "icone": "abilities/ability1.png"
+        },
+        {
+          "emplacement": "Ability2",
+          "touche": "E",
+          "nom": "Spycam",
+          "description": "EQUIP a destructible Spycam. FIRE to place. Spycam stealths after placement. REACTIVATE to control it. FIRE to shoot a dart that snapshots enemies hit until they remove it.\n\nCan be picked up.",
+          "icone": "abilities/ability2.png"
+        },
+        {
+          "emplacement": "Ultimate",
+          "touche": "X",
+          "nom": "Neural Theft",
+          "description": "ACTIVATE on a targeted dead enemy. After a delay, snapshot living enemies twice.",
+          "icone": "abilities/ultimate.png"
+        }
+      ]
+    },
+    {
+      "nom": "Deadlock",
+      "uuid": "cc8b64c8-4b25-4ff9-6e7f-37b4da43d235",
+      "role": "Sentinel",
+      "description": "Norwegian operative Deadlock deploys an array of cutting-edge nanowire to secure the battlefield from even the most lethal assault. No one escapes her vigilant watch, nor survives her unyielding ferocity.",
+      "couleurs": [
+        "#425495",
+        "#0F1923",
+        "#221C3D",
+        "#0F1923"
+      ],
+      "competences": [
+        {
+          "emplacement": "Grenade",
+          "touche": "C",
+          "nom": "Barrier Mesh",
+          "description": "EQUIP Barrier Mesh. FIRE to throw. On landing, create destructible markers that fortify after a delay. These markers form barriers that block player movement.",
+          "icone": "abilities/grenade.png"
+        },
+        {
+          "emplacement": "Ability1",
+          "touche": "Q",
+          "nom": "Sonic Sensor",
+          "description": "EQUIP a destructible Sonic Sensor. FIRE to place. Triggers on nearby detected enemy noise, creating a zone that concusses all players. Sonic Sensor stealths after placement.\n\nCan be picked up.",
+          "icone": "abilities/ability1.png"
+        },
+        {
+          "emplacement": "Ability2",
+          "touche": "E",
+          "nom": "GravNet",
+          "description": "EQUIP GravNet. FIRE to throw. ALT FIRE to lob. Explodes on landing, forcing all players to crouch and move slowly until they remove the net.",
+          "icone": "abilities/ability2.png"
+        },
+        {
+          "emplacement": "Ultimate",
+          "touche": "X",
+          "nom": "Annihilation",
+          "description": "EQUIP Annihilation. FIRE to launch a zone, forcing the first enemy caught into a destructible cocoon that pulls them along a path for lethal damage unless the cocoon is destroyed.",
+          "icone": "abilities/ultimate.png"
+        }
+      ]
+    },
+    {
+      "nom": "Fade",
+      "uuid": "dade69b4-4f5a-8528-247b-219e5a1facd6",
+      "role": "Initiator",
+      "description": "Turkish bounty hunter Fade unleashes the power of raw nightmare to seize enemy secrets. Attuned with terror itself, she hunts down targets and reveals their deepest fears - before crushing them in the dark.",
+      "couleurs": [
+        "#1D2846",
+        "#0F1923",
+        "#18344C",
+        "#0F1923"
+      ],
+      "competences": [
+        {
+          "emplacement": "Grenade",
+          "touche": "C",
+          "nom": "Prowler",
+          "description": "EQUIP a destructible Prowler. FIRE to send it forward. HOLD FIRE to steer towards your crosshair. Chases the first enemy or Terror Trail it sees, nearsighting on impact.",
+          "icone": "abilities/grenade.png"
+        },
+        {
+          "emplacement": "Ability1",
+          "touche": "Q",
+          "nom": "Seize",
+          "description": "EQUIP Seize. FIRE to throw. REACTIVATE to drop early. On landing, deafen, decay, and tether enemies.",
+          "icone": "abilities/ability1.png"
+        },
+        {
+          "emplacement": "Ability2",
+          "touche": "E",
+          "nom": "Haunt",
+          "description": "EQUIP a destructible Haunt. FIRE to throw. REACTIVATE to drop early. On landing, mark and reveal enemies in range and line of sight.",
+          "icone": "abilities/ability2.png"
+        },
+        {
+          "emplacement": "Ultimate",
+          "touche": "X",
+          "nom": "Nightfall",
+          "description": "EQUIP Nightfall. FIRE to send forward a wave that deafens, decays, and marks enemies.",
+          "icone": "abilities/ultimate.png"
+        },
+        {
+          "emplacement": "Passive",
+          "touche": "Passive",
+          "nom": "Terror Trails",
+          "description": "Marked enemies have their location tracked by Terror Trails.",
+          "icone": null
+        }
+      ]
+    },
+    {
+      "nom": "Gekko",
+      "uuid": "e370fa57-4757-3604-3648-499e1f642d3f",
+      "role": "Initiator",
+      "description": "Gekko the Angeleno leads a tight-knit crew of calamitous creatures. His buddies bound forward, scattering enemies out of the way, with Gekko chasing them down to regroup and go again.",
+      "couleurs": [
+        "#371C5C",
+        "#0F1923",
+        "#3A2656",
+        "#0F1923"
+      ],
+      "competences": [
+        {
+          "emplacement": "Grenade",
+          "touche": "C",
+          "nom": "Mosh Pit",
+          "description": "EQUIP Mosh. FIRE to throw. ALT FIRE to lob. On landing, create a zone that deals low damage over time before exploding, dealing high damage to all players.\n\nReverts to a Globule.",
+          "icone": "abilities/grenade.png"
+        },
+        {
+          "emplacement": "Ability1",
+          "touche": "Q",
+          "nom": "Wingman",
+          "description": "EQUIP a destructible Wingman. FIRE to send it forward. Chases the first enemy it sees, concussing on impact. ALT FIRE to have Wingman plant or defuse at a targeted bomb site.\n\nReverts to a Globule.",
+          "icone": "abilities/ability1.png"
+        },
+        {
+          "emplacement": "Ability2",
+          "touche": "E",
+          "nom": "Dizzy",
+          "description": "EQUIP a destructible Dizzy. FIRE to throw. Fires plasma at enemies in line of sight, blinding them.\n\nReverts to a Globule.",
+          "icone": "abilities/ability2.png"
+        },
+        {
+          "emplacement": "Ultimate",
+          "touche": "X",
+          "nom": "Thrash",
+          "description": "EQUIP a destructible Thrash. FIRE to take control. FIRE again to lunge and explode, detaining all players. FIRE while lunging to explode early.\n\nReverts to a Globule only once.",
+          "icone": "abilities/ultimate.png"
+        },
+        {
+          "emplacement": "Passive",
+          "touche": "Passive",
+          "nom": "Globule",
+          "description": "Gekko’s abilities transform into a Globule after use.\n\nINTERACT to reclaim nearby Globules to gain another charge after a short cooldown.",
+          "icone": null
+        }
+      ]
+    },
+    {
+      "nom": "Harbor",
+      "uuid": "95b78ed7-4637-86d9-7e41-71ba8c293152",
+      "role": "Controller",
+      "description": "Hailing from India’s coast, Harbor storms the field wielding ancient technology with dominion over water. He unleashes frothing rapids and crushing waves to shield his allies, or pummel those that oppose him.",
+      "couleurs": [
+        "#275146",
+        "#0F1923",
+        "#11434E",
+        "#0F1923"
+      ],
+      "competences": [
+        {
+          "emplacement": "Grenade",
+          "touche": "C",
+          "nom": "Storm Surge",
+          "description": "EQUIP Storm Surge. FIRE to throw. Explodes on landing, nearsighting and slowing all players.",
+          "icone": "abilities/grenade.png"
+        },
+        {
+          "emplacement": "Ability1",
+          "touche": "Q",
+          "nom": "High Tide",
+          "description": "EQUIP High Tide. FIRE to send forward a vision-blocking wall that slows all players who come in contact. HOLD FIRE to steer towards your crosshair. ALT FIRE to stop early.",
+          "icone": "abilities/ability1.png"
+        },
+        {
+          "emplacement": "Ability2",
+          "touche": "E",
+          "nom": "Cove",
+          "description": "ENTER The Deep. REACTIVATE to cast a smoke. HOLD FIRE/ALT FIRE to adjust distance. RELOAD to toggle view. After casting, REACTIVATE to transform the smoke into a destructible shield.",
+          "icone": "abilities/ability2.png"
+        },
+        {
+          "emplacement": "Ultimate",
+          "touche": "X",
+          "nom": "Reckoning",
+          "description": "EQUIP Reckoning. FIRE to push forward a vision-blocking wall that nearsights and slows all players who come in contact. REACTIVATE to stop the wall early.",
+          "icone": "abilities/ultimate.png"
+        }
+      ]
+    },
+    {
+      "nom": "Hush",
+      "uuid": "ddd5a15c-4fbe-42fa-3789-11a55ca5ee04",
+      "role": "Duelist",
+      "description": "Chinese operative Hush uses her telekinesis to close the most classified cases. Fighting with precision and finesse, she redirects her combat utility in midair to disrupt and displace the enemy team before suspending them helplessly for the killing blow.",
+      "couleurs": [
+        "#3D2C44",
+        "#0F1923",
+        "#F47AC7",
+        "#0F1923"
+      ],
+      "competences": [
+        {
+          "emplacement": "Grenade",
+          "touche": "C",
+          "nom": "Flow",
+          "description": "INSTANTLY create an anchor. If Hush is in the air, briefly levitate in place. After a delay, propel towards it.",
+          "icone": "abilities/grenade.png"
+        },
+        {
+          "emplacement": "Ability1",
+          "touche": "Q",
+          "nom": "Flashbulb",
+          "description": "EQUIP Flashbulb. FIRE to throw. ALT FIRE to prepare it instead. REACTIVATE to direct it towards your crosshair. Explodes on any surface or after a delay, flashing all players looking at it.",
+          "icone": "abilities/ability1.png"
+        },
+        {
+          "emplacement": "Ability2",
+          "touche": "E",
+          "nom": "Displacement",
+          "description": "EQUIP Displacement. FIRE to throw. ALT FIRE to prepare it instead. REACTIVATE to direct it towards your crosshair. Explodes on any surface or after a delay, pulling all players towards the center and concussing them if they collide with any surface or another player.\n\nResets every two kills.",
+          "icone": "abilities/ability2.png"
+        },
+        {
+          "emplacement": "Ultimate",
+          "touche": "X",
+          "nom": "Suspension",
+          "description": "INSTANTLY prepare Suspension. FIRE to send it forward, steering with your crosshair. REACTIVATE or press FIRE again to detonate, levitating all players.",
+          "icone": "abilities/ultimate.png"
+        },
+        {
+          "emplacement": "Passive",
+          "touche": "Passive",
+          "nom": "Telekinesis",
+          "description": "Hush can pick up weapons, the Spike, and INTERACT with switches from an increased range.",
+          "icone": "abilities/passive.png"
+        }
+      ]
+    },
+    {
+      "nom": "Iso",
+      "uuid": "0e38b510-41a8-5780-5e8f-568b2a4f2d6c",
+      "role": "Duelist",
+      "description": "Chinese fixer for hire Iso falls into a flow state to dismantle the opposition. Reconfiguring ambient energy into bulletproof protection, he advances with focus towards his next duel to the death.",
+      "couleurs": [
+        "#30336E",
+        "#0F1923",
+        "#20155D",
+        "#0F1923"
+      ],
+      "competences": [
+        {
+          "emplacement": "Grenade",
+          "touche": "C",
+          "nom": "Contingency",
+          "description": "EQUIP Contingency. FIRE to push forward an indestructible vision-blocking wall. ALT FIRE for a slower wall.",
+          "icone": "abilities/grenade.png"
+        },
+        {
+          "emplacement": "Ability1",
+          "touche": "Q",
+          "nom": "Undercut",
+          "description": "EQUIP Undercut. FIRE to send it forward. Applies suppress and vulnerable to all players.",
+          "icone": "abilities/ability1.png"
+        },
+        {
+          "emplacement": "Ability2",
+          "touche": "E",
+          "nom": "Double Tap",
+          "description": "INSTANTLY channel Focus. Gain a shield that blocks one instance of damage.",
+          "icone": "abilities/ability2.png"
+        },
+        {
+          "emplacement": "Ultimate",
+          "touche": "X",
+          "nom": "Kill Contract",
+          "description": "EQUIP Kill Contract. FIRE to send forward a zone that pulls you and the first enemy hit into a duel.\n\nChannel Focus at the start of a duel.",
+          "icone": "abilities/ultimate.png"
+        },
+        {
+          "emplacement": "Passive",
+          "touche": "Passive",
+          "nom": "Focus",
+          "description": "While Focused, reload faster and spawn destructible energy orbs from dead enemies Iso has damaged or killed.\n\nWhen an energy orb is shot, grant a shield that blocks one instance of damage and refresh Focus.",
+          "icone": null
+        }
+      ]
+    },
+    {
+      "nom": "Jett",
+      "uuid": "add6443a-41bd-e414-f6ad-e58d267f4e95",
+      "role": "Duelist",
+      "description": "Representing her home country of South Korea, Jett's agile and evasive fighting style lets her take risks no one else can. She runs circles around every skirmish, cutting enemies up before they even know what hit them.",
+      "couleurs": [
+        "#25607A",
+        "#0F1923",
+        "#0F1923",
+        "#25607A"
+      ],
+      "competences": [
+        {
+          "emplacement": "Grenade",
+          "touche": "C",
+          "nom": "Cloudburst",
+          "description": "INSTANTLY throw a cloud. Forms into a brief smoke on any surface or after a delay. HOLD ACTIVATE to steer towards your crosshair.",
+          "icone": "abilities/grenade.png"
+        },
+        {
+          "emplacement": "Ability1",
+          "touche": "Q",
+          "nom": "Updraft",
+          "description": "INSTANTLY propel high into the air.",
+          "icone": "abilities/ability1.png"
+        },
+        {
+          "emplacement": "Ability2",
+          "touche": "E",
+          "nom": "Tailwind",
+          "description": "INSTANTLY prepare a dash. REACTIVATE to dash forward or in your movement direction.\n\nResets every two kills.",
+          "icone": "abilities/ability2.png"
+        },
+        {
+          "emplacement": "Ultimate",
+          "touche": "X",
+          "nom": "Blade Storm",
+          "description": "INSTANTLY access five accurate throwing knives that deal lethal damage with direct hits to the head.\n\nFIRE to shoot. On kills, refresh your knives. ALT FIRE to throw all remaining knives without a refresh.",
+          "icone": "abilities/ultimate.png"
+        },
+        {
+          "emplacement": "Passive",
+          "touche": "Passive",
+          "nom": "Drift",
+          "description": "HOLD JUMP while falling to glide.",
+          "icone": "abilities/passive.png"
+        }
+      ]
+    },
+    {
+      "nom": "KAY/O",
+      "uuid": "601dbbe7-43ce-be57-2a40-4abd24953621",
+      "role": "Initiator",
+      "description": "KAY/O is a machine of war built for a single purpose: neutralizing radiants. His power to Suppress enemy abilities dismantles his opponents' capacity to fight back, securing him and his allies the ultimate edge.",
+      "couleurs": [
+        "#1C2A69",
+        "#0F1923",
+        "#1A1E4B",
+        "#0F1923"
+      ],
+      "competences": [
+        {
+          "emplacement": "Grenade",
+          "touche": "C",
+          "nom": "FRAG/ment",
+          "description": "EQUIP FRAG/ment. FIRE to throw. ALT FIRE to lob. Explodes on landing, repeatedly dealing pulses of damage to all players.",
+          "icone": "abilities/grenade.png"
+        },
+        {
+          "emplacement": "Ability1",
+          "touche": "Q",
+          "nom": "FLASH/drive",
+          "description": "EQUIP a FLASH/drive. FIRE to throw. ALT FIRE to lob. After a delay, explode, flashing all players looking at it.",
+          "icone": "abilities/ability1.png"
+        },
+        {
+          "emplacement": "Ability2",
+          "touche": "E",
+          "nom": "ZERO/point",
+          "description": "EQUIP a destructible ZERO/point. FIRE to throw. Pulses on any surface, suppressing enemies within range.",
+          "icone": "abilities/ability2.png"
+        },
+        {
+          "emplacement": "Ultimate",
+          "touche": "X",
+          "nom": "NULL/cmd",
+          "description": "INSTANTLY gain overloaded and repeatedly send out a pulse that suppresses enemies within range.\n\nOverloaded grants combat stim. Upon taking lethal damage, KAY/O is downed and can be re-stabilized.",
+          "icone": "abilities/ultimate.png"
+        }
+      ]
+    },
+    {
+      "nom": "Killjoy",
+      "uuid": "1e58de9c-4950-5125-93e9-a0aee9f98746",
+      "role": "Sentinel",
+      "description": "The genius of Germany, Killjoy effortlessly secures key battlefield positions with her arsenal of inventions. If their damage doesn't take her enemies out, the debuff her robots provide will make short work of them.",
+      "couleurs": [
+        "#522162",
+        "#0F1923",
+        "#413950",
+        "#0F1923"
+      ],
+      "competences": [
+        {
+          "emplacement": "Grenade",
+          "touche": "C",
+          "nom": "Nanoswarm",
+          "description": "EQUIP a destructible Nanoswarm. FIRE to throw. ALT FIRE to lob. Nanoswarm stealths after landing. INTERACT to create a zone that deals damage to all players.\n\nCan be picked up during BUY PHASE.",
+          "icone": "abilities/grenade.png"
+        },
+        {
+          "emplacement": "Ability1",
+          "touche": "Q",
+          "nom": "ALARMBOT",
+          "description": "EQUIP a destructible Alarmbot. FIRE to place. Alarmbot stealths after placement. Triggers on nearby visible enemies in range. Chases the first enemy it sees, exploding and applying vulnerable.\n\nCan be recalled.",
+          "icone": "abilities/ability1.png"
+        },
+        {
+          "emplacement": "Ability2",
+          "touche": "E",
+          "nom": "TURRET",
+          "description": "EQUIP a destructible Turret. While equipped, REACTIVATE to flip the direction or HOLD ALT FIRE to rotate. FIRE to place. Shoots at enemies in line of sight.\n\nCan be recalled.",
+          "icone": "abilities/ability2.png"
+        },
+        {
+          "emplacement": "Ultimate",
+          "touche": "X",
+          "nom": "Lockdown",
+          "description": "EQUIP a destructible Lockdown. FIRE to prepare a zone. After a delay, detain enemies within range.",
+          "icone": "abilities/ultimate.png"
+        }
+      ]
+    },
+    {
+      "nom": "Miks",
+      "uuid": "7c8a4701-4de6-9355-b254-e09bc2a34b72",
+      "role": "Controller",
+      "description": "Straight from Croatia, Miks takes the stage channeling pure sound energy. With his infectious passion and sonic powers, he rallies his squad to move as one as they set the tempo on the battlefield together.",
+      "couleurs": [
+        "#462B75",
+        "#0F1923",
+        "#344673",
+        "#0F1923"
+      ],
+      "competences": [
+        {
+          "emplacement": "Grenade",
+          "touche": "C",
+          "nom": "M-pulse",
+          "description": "EQUIP a destructible M-Pulse. ALT FIRE to toggle between concuss or heal. FIRE to throw. Repeatedly pulses on landing, applying the selected effect on all players within range.",
+          "icone": "abilities/grenade.png"
+        },
+        {
+          "emplacement": "Ability1",
+          "touche": "Q",
+          "nom": "Harmonize",
+          "description": "EQUIP Harmonize. FIRE on a targeted ally to grant combat stim and haste to them and yourself. On kills while active, refresh the buff if both Harmonized players are still alive. ALT FIRE to self-cast with no refresh.",
+          "icone": "abilities/ability1.png"
+        },
+        {
+          "emplacement": "Ability2",
+          "touche": "E",
+          "nom": "Waveform",
+          "description": "EQUIP a tactical map. FIRE to set smoke locations. ALT FIRE to cast smokes.",
+          "icone": "abilities/ability2.png"
+        },
+        {
+          "emplacement": "Ultimate",
+          "touche": "X",
+          "nom": "Bassquake",
+          "description": "EQUIP Bassquake. FIRE to send forward a zone that deafens, knocks back, and slows all players.",
+          "icone": "abilities/ultimate.png"
+        }
+      ]
+    },
+    {
+      "nom": "Neon",
+      "uuid": "bb2a4828-46eb-8cd1-e765-15848195d751",
+      "role": "Duelist",
+      "description": "Filipino Agent Neon surges forward at shocking speeds, discharging bursts of bioelectric radiance as fast as her body generates it. She races ahead to catch enemies off guard then strikes them down quicker than lightning.",
+      "couleurs": [
+        "#413476",
+        "#0F1923",
+        "#38328E",
+        "#0F1923"
+      ],
+      "competences": [
+        {
+          "emplacement": "Grenade",
+          "touche": "C",
+          "nom": "Fast Lane",
+          "description": "INSTANTLY launch two vision-blocking walls that extend until they hit a surface.",
+          "icone": "abilities/grenade.png"
+        },
+        {
+          "emplacement": "Ability1",
+          "touche": "Q",
+          "nom": "Relay Bolt",
+          "description": "INSTANTLY throw a bolt that bounces once. Explodes on each surface, concussing all players.",
+          "icone": "abilities/ability1.png"
+        },
+        {
+          "emplacement": "Ability2",
+          "touche": "E",
+          "nom": "High Gear",
+          "description": "INSTANTLY consume fuel to gain haste. REACTIVATE to cancel. ALT FIRE to slide forward or in your movement direction.\n\nSlide resets every two kills.",
+          "icone": "abilities/ability2.png"
+        },
+        {
+          "emplacement": "Ultimate",
+          "touche": "X",
+          "nom": "Overdrive",
+          "description": "INSTANTLY refresh High Gear. Access an accurate lightning beam that can be used while activating High Gear.\n\nFIRE to shoot. On kills, fully recharge fuel.",
+          "icone": "abilities/ultimate.png"
+        },
+        {
+          "emplacement": "Passive",
+          "touche": "Passive",
+          "nom": "Battery",
+          "description": "Passively recharge fuel over time.",
+          "icone": null
+        }
+      ]
+    },
+    {
+      "nom": "Omen",
+      "uuid": "8e253930-4c05-31dd-1b6c-968525494517",
+      "role": "Controller",
+      "description": "A phantom of a memory, Omen hunts in the shadows. He renders enemies blind, teleports across the field, then lets paranoia take hold as his foe scrambles to uncover where he might strike next.",
+      "couleurs": [
+        "#433178",
+        "#0F1923",
+        "#344673",
+        "#0F1923"
+      ],
+      "competences": [
+        {
+          "emplacement": "Grenade",
+          "touche": "C",
+          "nom": "Shrouded Step",
+          "description": "EQUIP a Shrouded Step. FIRE to briefly channel, then teleport to a targeted location.",
+          "icone": "abilities/grenade.png"
+        },
+        {
+          "emplacement": "Ability1",
+          "touche": "Q",
+          "nom": "Paranoia",
+          "description": "EQUIP Paranoia. FIRE to send it forward. Applies nearsight and deafens all players.",
+          "icone": "abilities/ability1.png"
+        },
+        {
+          "emplacement": "Ability2",
+          "touche": "E",
+          "nom": "Dark Cover",
+          "description": "ENTER Shadow Vision. REACTIVATE to cast a smoke. HOLD FIRE/ALT FIRE to adjust distance. RELOAD to toggle view.",
+          "icone": "abilities/ability2.png"
+        },
+        {
+          "emplacement": "Ultimate",
+          "touche": "X",
+          "nom": "From the Shadows",
+          "description": "EQUIP a tactical map. FIRE to begin a teleport to a selected location. While teleporting, Omen appears as a destructible shade at the destination. REACTIVATE to cancel.",
+          "icone": "abilities/ultimate.png"
+        }
+      ]
+    },
+    {
+      "nom": "Phoenix",
+      "uuid": "eb93336a-449b-9c1b-0a54-a891f7921d69",
+      "role": "Duelist",
+      "description": "Hailing from the U.K., Phoenix's star power shines through in his fighting style, igniting the battlefield with flash and flare. Whether he's got backup or not, he's rushing in to fight on his own terms.",
+      "couleurs": [
+        "#74321C",
+        "#0F1923",
+        "#262423",
+        "#0F1923"
+      ],
+      "competences": [
+        {
+          "emplacement": "Grenade",
+          "touche": "C",
+          "nom": "Blaze",
+          "description": "EQUIP Blaze. FIRE to send forward a vision-blocking fire wall that deals damage to all players. HOLD FIRE to steer towards your crosshair.",
+          "icone": "abilities/grenade.png"
+        },
+        {
+          "emplacement": "Ability1",
+          "touche": "Q",
+          "nom": "Hot Hands",
+          "description": "EQUIP Hot Hands. FIRE to throw. ALT FIRE to lob. On landing, create a fire zone that deals damage to all players.",
+          "icone": "abilities/ability1.png"
+        },
+        {
+          "emplacement": "Ability2",
+          "touche": "E",
+          "nom": "Curveball",
+          "description": "EQUIP a Curveball. FIRE to curve left, ALT FIRE to curve right. After a delay, explode, flashing all players looking at it.\n\nResets every two kills.",
+          "icone": "abilities/ability2.png"
+        },
+        {
+          "emplacement": "Ultimate",
+          "touche": "X",
+          "nom": "Run it Back",
+          "description": "INSTANTLY place a marker at your location. Upon taking lethal damage or when Run it Back expires, return to the marker with full health and the amount of armor you had when the ability was activated.",
+          "icone": "abilities/ultimate.png"
+        },
+        {
+          "emplacement": "Passive",
+          "touche": "Passive",
+          "nom": "Inner Fire",
+          "description": "Phoenix heals while standing in his own fire instead of taking damage.",
+          "icone": null
+        }
+      ]
+    },
+    {
+      "nom": "Raze",
+      "uuid": "f94c3b30-42be-e959-889c-5aa313dba261",
+      "role": "Duelist",
+      "description": "Raze explodes out of Brazil with her big personality and big guns. With her blunt-force-trauma playstyle, she excels at flushing entrenched enemies and clearing tight spaces with a generous dose of \"boom.\"",
+      "couleurs": [
+        "#742E1E",
+        "#0F1923",
+        "#2C5942",
+        "#0F1923"
+      ],
+      "competences": [
+        {
+          "emplacement": "Grenade",
+          "touche": "C",
+          "nom": "Boom Bot",
+          "description": "EQUIP a destructible Boom Bot. FIRE to send it forward. Chases the first enemy it sees, exploding and dealing damage to enemies on impact.",
+          "icone": "abilities/grenade.png"
+        },
+        {
+          "emplacement": "Ability1",
+          "touche": "Q",
+          "nom": "Blast Pack",
+          "description": "INSTANTLY throw a destructible Blast Pack that sticks to surfaces and fully arms after a delay. REACTIVATE to detonate, knocking away anything hit.\n\nIf fully armed, Blast Pack will also deal damage to enemies.",
+          "icone": "abilities/ability1.png"
+        },
+        {
+          "emplacement": "Ability2",
+          "touche": "E",
+          "nom": "Paint Shells",
+          "description": "EQUIP Paint Shells. FIRE to throw. ALT FIRE to lob. After a delay, explode, dealing damage and creating sub-munitions, each also dealing damage to all players.\n\nResets every two kills.",
+          "icone": "abilities/ability2.png"
+        },
+        {
+          "emplacement": "Ultimate",
+          "touche": "X",
+          "nom": "Showstopper",
+          "description": "INSTANTLY prepare Showstopper. FIRE to launch. Explodes on any surface, dealing high damage to all players.",
+          "icone": "abilities/ultimate.png"
+        }
+      ]
+    },
+    {
+      "nom": "Reyna",
+      "uuid": "a3bfb853-43b2-7238-a4f1-ad90e9e46bcc",
+      "role": "Duelist",
+      "description": "Forged in the heart of Mexico, Reyna dominates single combat, popping off with each kill she scores. Her capability is only limited by her raw skill, making her sharply dependent on performance.",
+      "couleurs": [
+        "#662D62",
+        "#0F1923",
+        "#2F2664",
+        "#0F1923"
+      ],
+      "competences": [
+        {
+          "emplacement": "Grenade",
+          "touche": "C",
+          "nom": "Leer",
+          "description": "EQUIP a destructible Leer. FIRE to send. After a delay, form, nearsighting enemies looking at it.",
+          "icone": "abilities/grenade.png"
+        },
+        {
+          "emplacement": "Ability1",
+          "touche": "Q",
+          "nom": "Devour",
+          "description": "INSTANTLY consume a Soul Orb to heal. Excess healing is converted into overheal.\n\nWhile ULTIMATE is active, Devour auto-casts.",
+          "icone": "abilities/ability1.png"
+        },
+        {
+          "emplacement": "Ability2",
+          "touche": "E",
+          "nom": "Dismiss",
+          "description": "INSTANTLY consume a Soul Orb to briefly become intangible. REACTIVATE to cancel early.\n\nWhile ULTIMATE is active, also gain invisibility.",
+          "icone": "abilities/ability2.png"
+        },
+        {
+          "emplacement": "Ultimate",
+          "touche": "X",
+          "nom": "Empress",
+          "description": "INSTANTLY gain empress.\n\nEmpress grants combat stim, endless Soul Orb consumption, and permanent overheal.",
+          "icone": "abilities/ultimate.png"
+        },
+        {
+          "emplacement": "Passive",
+          "touche": "Passive",
+          "nom": "Vitality",
+          "description": "Spawn a Soul Orb from dead enemies Reyna has damaged or killed.",
+          "icone": null
+        }
+      ]
+    },
+    {
+      "nom": "Sage",
+      "uuid": "569fdd95-4d10-43ab-ca70-79becc718b46",
+      "role": "Sentinel",
+      "description": "The bastion of China, Sage creates safety for herself and her team wherever she goes. Able to revive fallen friends and stave off forceful assaults, she provides a calm center to a hellish battlefield.",
+      "couleurs": [
+        "#1F5148",
+        "#0F1923",
+        "#102D23",
+        "#0F1923"
+      ],
+      "competences": [
+        {
+          "emplacement": "Grenade",
+          "touche": "C",
+          "nom": "Barrier Orb",
+          "description": "EQUIP a destructible Barrier Orb. While equipped, REACTIVATE to pivot the wall or HOLD ALT FIRE to rotate. FIRE to place a destructible wall that fortifies after a delay.",
+          "icone": "abilities/grenade.png"
+        },
+        {
+          "emplacement": "Ability1",
+          "touche": "Q",
+          "nom": "Slow Orb",
+          "description": "EQUIP a Slow Orb. FIRE to throw. On landing, create a zone that slows all players and plays an audio cue when enemies run through it.",
+          "icone": "abilities/ability1.png"
+        },
+        {
+          "emplacement": "Ability2",
+          "touche": "E",
+          "nom": "Healing Orb",
+          "description": "EQUIP Healing Orb. FIRE on a damaged ally to grant healing. ALT FIRE to self-cast.",
+          "icone": "abilities/ability2.png"
+        },
+        {
+          "emplacement": "Ultimate",
+          "touche": "X",
+          "nom": "Resurrection",
+          "description": "EQUIP Resurrection. FIRE on a targeted dead ally to resurrect them.",
+          "icone": "abilities/ultimate.png"
+        }
+      ]
+    },
+    {
+      "nom": "Skye",
+      "uuid": "6f2a04ca-43e0-be17-7f36-b3908627744d",
+      "role": "Initiator",
+      "description": "Hailing from Australia, Skye and her band of beasts trailblaze the way through hostile territory. With her creations hampering the enemy, and her power to heal others, the team is strongest and safest by Skye's side.",
+      "couleurs": [
+        "#436A51",
+        "#0F1923",
+        "#4F1413",
+        "#0F1923"
+      ],
+      "competences": [
+        {
+          "emplacement": "Grenade",
+          "touche": "C",
+          "nom": "Regrowth",
+          "description": "EQUIP Regrowth. HOLD FIRE to heal allies in range and line of sight. Uses a limited healing pool.\n\nCannot heal self.",
+          "icone": "abilities/grenade.png"
+        },
+        {
+          "emplacement": "Ability1",
+          "touche": "Q",
+          "nom": "Trailblazer",
+          "description": "EQUIP a destructible Trailblazer. FIRE to take control. FIRE again to lunge and explode, concussing all players and dealing damage to enemies on direct hits.",
+          "icone": "abilities/ability1.png"
+        },
+        {
+          "emplacement": "Ability2",
+          "touche": "E",
+          "nom": "Guiding Light",
+          "description": "EQUIP a Guiding Light. FIRE to send it forward. HOLD FIRE to steer towards your crosshair. REACTIVATE to detonate, flashing all players looking at it.",
+          "icone": "abilities/ability2.png"
+        },
+        {
+          "emplacement": "Ultimate",
+          "touche": "X",
+          "nom": "Seekers",
+          "description": "EQUIP destructible Seekers. FIRE to send out up to three Seekers. Chases the three closest enemies, nearsighting and slowing on impact.",
+          "icone": "abilities/ultimate.png"
+        }
+      ]
+    },
+    {
+      "nom": "Sova",
+      "uuid": "320b2a48-4d9b-a075-30f1-1f93a9b638fa",
+      "role": "Initiator",
+      "description": "Born from the eternal winter of Russia's tundra, Sova tracks, finds, and eliminates enemies with ruthless efficiency and precision. His custom bow and incredible scouting abilities ensure that even if you run, you cannot hide.",
+      "couleurs": [
+        "#355285",
+        "#0F1923",
+        "#101C47",
+        "#0F1923"
+      ],
+      "competences": [
+        {
+          "emplacement": "Grenade",
+          "touche": "C",
+          "nom": "Owl Drone",
+          "description": "EQUIP a destructible Owl Drone. FIRE to take control. FIRE again to shoot a dart that repeatedly reveals enemies.",
+          "icone": "abilities/grenade.png"
+        },
+        {
+          "emplacement": "Ability1",
+          "touche": "Q",
+          "nom": "Shock Bolt",
+          "description": "EQUIP a Shock Bolt. FIRE to shoot a bolt that explodes on any surface, dealing damage to all players. HOLD FIRE to increase the bolt’s velocity. ALT FIRE to add up to two bounces.",
+          "icone": "abilities/ability1.png"
+        },
+        {
+          "emplacement": "Ability2",
+          "touche": "E",
+          "nom": "Recon Bolt",
+          "description": "EQUIP a destructible Recon Bolt. FIRE to shoot a bolt that repeatedly reveals nearby enemies in range and line of sight. HOLD FIRE to increase the bolt’s velocity. ALT FIRE to add up to two bounces.",
+          "icone": "abilities/ability2.png"
+        },
+        {
+          "emplacement": "Ultimate",
+          "touche": "X",
+          "nom": "Hunter's Fury",
+          "description": "EQUIP Hunter’s Fury. FIRE to shoot a zone that deals damage. Can be fired up to two more times.\n\nEnemies hit are revealed to Sova.",
+          "icone": "abilities/ultimate.png"
+        }
+      ]
+    },
+    {
+      "nom": "Tejo",
+      "uuid": "b444168c-4e35-8076-db47-ef9bf368f384",
+      "role": "Initiator",
+      "description": "A veteran intelligence consultant from Colombia, Tejo’s ballistic guidance system pressures the enemy to relinquish their ground - or their lives. His targeted strikes keep opponents off balance and under his heel.",
+      "couleurs": [
+        "#80451B",
+        "#0F1923",
+        "#FFFFFF",
+        "#0F1923"
+      ],
+      "competences": [
+        {
+          "emplacement": "Grenade",
+          "touche": "C",
+          "nom": "Stealth Drone",
+          "description": "EQUIP a destructible Stealth Drone. FIRE to take control. FIRE again to reveal and suppress nearby enemies in range and line of sight.",
+          "icone": "abilities/grenade.png"
+        },
+        {
+          "emplacement": "Ability1",
+          "touche": "Q",
+          "nom": "Special Delivery",
+          "description": "EQUIP Special Delivery. FIRE to launch. ALT FIRE to launch with a bounce. Explodes on any surface, concussing and damaging all players.",
+          "icone": "abilities/ability1.png"
+        },
+        {
+          "emplacement": "Ability2",
+          "touche": "E",
+          "nom": "Guided Salvo",
+          "description": "EQUIP a tactical map. FIRE to set locations. ALT FIRE to launch missiles that travel to and repeatedly pulse, dealing damage to all players.",
+          "icone": "abilities/ability2.png"
+        },
+        {
+          "emplacement": "Ultimate",
+          "touche": "X",
+          "nom": "Armageddon",
+          "description": "EQUIP a tactical map. FIRE to set, pivot and FIRE again to cast a wave that deals high damage to all players. ALT FIRE to cancel targeting.",
+          "icone": "abilities/ultimate.png"
+        }
+      ]
+    },
+    {
+      "nom": "Veto",
+      "uuid": "92eeef5d-43b5-1d4a-8d03-b3927a09034b",
+      "role": "Sentinel",
+      "description": "Empowered by an unstoppable DNA mutation, Senegalese enforcer Veto defies the rules of engagement by nullifying his opponent's powers and technology. On Veto's battlefield, gunplay is your only guarantee.",
+      "couleurs": [
+        "#1A5D65",
+        "#0F1923",
+        "#0F1923",
+        "#1A5D65"
+      ],
+      "competences": [
+        {
+          "emplacement": "Grenade",
+          "touche": "C",
+          "nom": "Crosscut",
+          "description": "EQUIP a destructible Crosscut. FIRE to place. While in range, INTERACT to teleport to it.\n\nCan be recalled during BUY PHASE.",
+          "icone": "abilities/grenade.png"
+        },
+        {
+          "emplacement": "Ability1",
+          "touche": "Q",
+          "nom": "Chokehold",
+          "description": "EQUIP a destructible Chokehold. FIRE to throw. Chokehold stealths after landing. Triggers on nearby visible enemies in range, deafening, decaying, and tethering enemies.\n\nCan be recalled during BUY PHASE.",
+          "icone": "abilities/ability1.png"
+        },
+        {
+          "emplacement": "Ability2",
+          "touche": "E",
+          "nom": "Interceptor",
+          "description": "EQUIP a destructible Interceptor. FIRE to place. REACTIVATE to activate. While active, destroy any enemy utility that can be shot or would bounce off players in range and line of sight.\n\nCan be recalled.",
+          "icone": "abilities/ability2.png"
+        },
+        {
+          "emplacement": "Ultimate",
+          "touche": "X",
+          "nom": "Evolution",
+          "description": "INSTANTLY gain evolution.\n\nEvolution grants combat stim, continuous healing, and immunity to all debuffs and damage, except weapons.",
+          "icone": "abilities/ultimate.png"
+        }
+      ]
+    },
+    {
+      "nom": "Viper",
+      "uuid": "707eab51-4836-f488-046a-cda6bf494859",
+      "role": "Controller",
+      "description": "The American Chemist, Viper deploys an array of poisonous chemical devices to control the battlefield and choke the enemy's vision. If the toxins don't kill her prey, her mindgames surely will.",
+      "couleurs": [
+        "#1A5F46",
+        "#0F1923",
+        "#2C4F5E",
+        "#0F1923"
+      ],
+      "competences": [
+        {
+          "emplacement": "Grenade",
+          "touche": "C",
+          "nom": "Snake Bite",
+          "description": "EQUIP Snake Bite. FIRE to launch. On landing, create a zone that grants vulnerable and deals low damage to all players.",
+          "icone": "abilities/grenade.png"
+        },
+        {
+          "emplacement": "Ability1",
+          "touche": "Q",
+          "nom": "Poison Cloud",
+          "description": "EQUIP Poison Cloud. FIRE to throw. ALT FIRE to lob. REACTIVATE to consume fuel to create a toxic smoke that decays enemies.\n\nCan be picked up during BUY PHASE.",
+          "icone": "abilities/ability1.png"
+        },
+        {
+          "emplacement": "Ability2",
+          "touche": "E",
+          "nom": "Toxic Screen",
+          "description": "EQUIP Toxic Screen. FIRE to send forward and place a line of emitters. REACTIVATE to consume fuel to create a toxic vision-blocking wall that decays enemies.",
+          "icone": "abilities/ability2.png"
+        },
+        {
+          "emplacement": "Ultimate",
+          "touche": "X",
+          "nom": "Viper's Pit",
+          "description": "EQUIP Viper’s Pit. FIRE to form a large toxic vision-blocking cloud that decays enemies inside.\n\nHOLD ACTIVATE to cancel the cloud.",
+          "icone": "abilities/ultimate.png"
+        },
+        {
+          "emplacement": "Passive",
+          "touche": "Passive",
+          "nom": "Toxin",
+          "description": "Viper’s Toxin continuously inflicts decay when enemies come in contact. Passively recharge fuel over time.",
+          "icone": null
+        }
+      ]
+    },
+    {
+      "nom": "Vyse",
+      "uuid": "efba5359-4016-a1e5-7626-b1ae76895940",
+      "role": "Sentinel",
+      "description": "Metallic mastermind Vyse unleashes liquid metal to isolate, trap, and disarm her enemies. Through cunning and manipulation, she forces all who oppose her to fear the battlefield itself.",
+      "couleurs": [
+        "#492280",
+        "#0F1923",
+        "#FFFFFF",
+        "#0F1923"
+      ],
+      "competences": [
+        {
+          "emplacement": "Grenade",
+          "touche": "C",
+          "nom": "Razorvine",
+          "description": "EQUIP a destructible Razorvine. FIRE to throw. Razorvine stealths after landing. INTERACT to create a zone that slows and deals damage when players move through it.\n\nCan be recalled during BUY PHASE.",
+          "icone": "abilities/grenade.png"
+        },
+        {
+          "emplacement": "Ability1",
+          "touche": "Q",
+          "nom": "Shear",
+          "description": "EQUIP Shear. FIRE to place. Shear stealths after placement. Triggers when enemies walk on it, and after a delay, create a brief indestructible wall.\n\nCan be recalled during BUY PHASE.",
+          "icone": "abilities/ability1.png"
+        },
+        {
+          "emplacement": "Ability2",
+          "touche": "E",
+          "nom": "Arc Rose",
+          "description": "EQUIP a destructible Arc Rose. FIRE to place. ALT FIRE to place it through a wall. REACTIVATE to flash all players looking at it.\n\nCan be recalled.",
+          "icone": "abilities/ability2.png"
+        },
+        {
+          "emplacement": "Ultimate",
+          "touche": "X",
+          "nom": "Steel Garden",
+          "description": "EQUIP Steel Garden. FIRE to prepare a zone. After a delay, jam enemy primary weapons within range.",
+          "icone": "abilities/ultimate.png"
+        }
+      ]
+    },
+    {
+      "nom": "Waylay",
+      "uuid": "df1cb487-4902-002e-5c17-d28e83e78588",
+      "role": "Duelist",
+      "description": "Thailand's prismatic radiant Waylay transforms into light itself as she darts across the battlefield, striking down her targets through shards of light before flitting back to safety, all in the blink of an eye.",
+      "couleurs": [
+        "#482E61",
+        "#0F1923",
+        "#0F1923",
+        "#482E61"
+      ],
+      "competences": [
+        {
+          "emplacement": "Grenade",
+          "touche": "C",
+          "nom": "Saturate",
+          "description": "EQUIP Saturate. FIRE to throw. Explodes on landing, hindering all players.",
+          "icone": "abilities/grenade.png"
+        },
+        {
+          "emplacement": "Ability1",
+          "touche": "Q",
+          "nom": "Lightspeed",
+          "description": "EQUIP Lightspeed. FIRE to dash forward twice. ALT FIRE to dash forward once.\n\nOnly the first dash can launch upward.",
+          "icone": "abilities/ability1.png"
+        },
+        {
+          "emplacement": "Ability2",
+          "touche": "E",
+          "nom": "Refract",
+          "description": "INSTANTLY place a marker at your location. REACTIVATE to travel to it. While traveling, Waylay is immune but cannot see enemies.\n\nResets every two kills.",
+          "icone": "abilities/ability2.png"
+        },
+        {
+          "emplacement": "Ultimate",
+          "touche": "X",
+          "nom": "Convergent Paths",
+          "description": "EQUIP Convergent Paths. FIRE to gain haste and send forward a zone that hinders all players.",
+          "icone": "abilities/ultimate.png"
+        }
+      ]
+    },
+    {
+      "nom": "Yoru",
+      "uuid": "7f94d92c-4234-0a36-9646-3a87eb8b5c89",
+      "role": "Duelist",
+      "description": "Japanese native Yoru rips holes straight through reality to infiltrate enemy lines unseen. Using deception and aggression in equal measure, he gets the drop on each target before they know where to look.",
+      "couleurs": [
+        "#222B67",
+        "#0F1923",
+        "#261E4F",
+        "#0F1923"
+      ],
+      "competences": [
+        {
+          "emplacement": "Grenade",
+          "touche": "C",
+          "nom": "FAKEOUT",
+          "description": "EQUIP Fakeout. FIRE to send a destructible clone forward. ALT FIRE to place a marker at your location. INTERACT to transform the marker into a clone.\n\nClones continuously walk forward and will turn toward the first enemy that shoots it, flashing all players looking at it.",
+          "icone": "abilities/grenade.png"
+        },
+        {
+          "emplacement": "Ability1",
+          "touche": "Q",
+          "nom": "BLINDSIDE",
+          "description": "EQUIP Blindside. FIRE to throw. After bouncing off a surface, explode, flashing all players looking at it.",
+          "icone": "abilities/ability1.png"
+        },
+        {
+          "emplacement": "Ability2",
+          "touche": "E",
+          "nom": "GATECRASH",
+          "description": "EQUIP a Gatecrash. FIRE to send it forward. ALT FIRE to place. REACTIVATE to teleport to it. INTERACT to fake a teleport.\n\nResets every two kills.",
+          "icone": "abilities/ability2.png"
+        },
+        {
+          "emplacement": "Ultimate",
+          "touche": "X",
+          "nom": "DIMENSIONAL DRIFT",
+          "description": "EQUIP Dimensional Drift. FIRE to become intangible and invisible. Gatecrash is accessible during this state. REACTIVATE to exit early.",
+          "icone": "abilities/ultimate.png"
+        }
+      ]
+    }
+  ]
+}

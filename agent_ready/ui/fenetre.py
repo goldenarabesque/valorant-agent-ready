@@ -27,16 +27,17 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from .. import NOM_APP, __version__, portraits
+from .. import NOM_APP, __version__, portraits, profils
 from ..agents import ROLES, ROLES_PLURIEL, Agent, trouver_agent
 from ..config import COINS, MAX_EMPREINTES, VEILLES, Reglages
 from ..detecteur import Regles
 from ..service import ServiceDetection
 from ..son import jouer_alerte
-from . import theme
+from . import banniere, theme
 from .dialogues import DialogueAvance, DialogueConfidentialite, DialoguePortraits
 from .fiche import FicheAgent
 from .icones import icone_app, pixmap_agent, pixmap_app
+from .profil import DialogueProfil
 from .widgets import (
     ApercuAgent,
     Balise,
@@ -104,7 +105,6 @@ class FenetrePrincipale(QMainWindow):
         self._statut = ("desactivee", "")
         self._telechargement: TelechargementPortraits | None = None
         self._telechargement_silencieux = False
-        self._portraits_avant = 0
 
         self._minuteur_sauvegarde = QTimer(self)
         self._minuteur_sauvegarde.setSingleShot(True)
@@ -156,7 +156,7 @@ class FenetrePrincipale(QMainWindow):
         badge = Balise("100% LOCAL", "NO CAPTURE EVER LEAVES YOUR PC")
         badge.setToolTip(
             "Captures are analyzed in memory and discarded; they never leave your PC.\n"
-            "Only network access: the public agent portraits (valorant-api.com), can be turned off."
+            "Only network access: the weekly check for new agents (valorant-api.com), can be turned off."
         )
         entete.addWidget(badge, 0, Qt.AlignVCenter)
         boite.addLayout(entete)
@@ -235,29 +235,31 @@ class FenetrePrincipale(QMainWindow):
         for a in self.agents:
             item = QListWidgetItem(QIcon(pixmap_agent(a, 54, max(ratio, 2.0))), a.nom)
             item.setData(Qt.UserRole, a.cle)
-            item.setToolTip(f"{a.nom} — {a.role}")
+            item.setToolTip(f"{a.nom} — {a.role}\nDouble-click to see the profile")
             item.setTextAlignment(Qt.AlignHCenter | Qt.AlignTop)
             item.setSizeHint(DelegueAgent.TAILLE)
             self.liste.addItem(item)
         self.liste.currentItemChanged.connect(self._sur_agent_choisi)
+        self.liste.itemDoubleClicked.connect(self._sur_double_clic)
         b.addWidget(self.liste, 1)
 
-        # Banner: official portraits not installed
+        # Strip: check for agents released after this version (progress and result)
         self.bandeau_portraits = QWidget()
         ligne_bp = QHBoxLayout(self.bandeau_portraits)
         ligne_bp.setContentsMargins(0, 0, 0, 0)
         ligne_bp.setSpacing(10)
-        self.lbl_portraits = QLabel("Official agent portraits aren't installed.")
+        self.lbl_portraits = QLabel("Check for agents released after this version.")
         self.lbl_portraits.setObjectName("aide")
         self.lbl_portraits.setWordWrap(True)
         ligne_bp.addWidget(self.lbl_portraits, 1)
-        self.btn_portraits = BoutonTactique("Get portraits", "primaire")
+        self.btn_portraits = BoutonTactique("Check now", "primaire")
         self.btn_portraits.clicked.connect(self.telecharger_portraits)
         ligne_bp.addWidget(self.btn_portraits)
-        self.bandeau_portraits.setVisible(portraits.portraits_installes() == 0 and not self.reglages.portraits_auto)
+        self.bandeau_portraits.setVisible(False)
         b.addWidget(self.bandeau_portraits)
 
         self.apercu = ApercuAgent()
+        self.apercu.profil_demande.connect(lambda: self.ouvrir_profil(self.agent_courant()))
         b.addWidget(self.apercu)
         return cadre
 
@@ -487,7 +489,7 @@ class FenetrePrincipale(QMainWindow):
     def _portraits_au_demarrage(self) -> None:
         installes = portraits.portraits_installes()
         if portraits.doit_telecharger(self.reglages.portraits_auto, installes, self.reglages.portraits_maj):
-            # First launch: show progress. Weekly refresh: silent.
+            # Silent: every agent known when this version was built is bundled.
             self._lancer_telechargement(silencieux=installes > 0)
 
     def afficher_premier_plan(self) -> None:
@@ -542,6 +544,13 @@ class FenetrePrincipale(QMainWindow):
         self._planifier_sauvegarde()
         if self._statut[0] == "selection":
             self._sur_statut(*self._statut)
+
+    def _sur_double_clic(self, item: QListWidgetItem) -> None:
+        self.ouvrir_profil(next((a for a in self.agents if a.cle == item.data(Qt.UserRole)), None))
+
+    def ouvrir_profil(self, agent: Agent | None) -> None:
+        if agent is not None:
+            DialogueProfil(agent, self).exec()
 
     def _basculer_detection(self, actif: bool) -> None:
         if actif and not self.reglages.confidentialite_acceptee:
@@ -604,7 +613,7 @@ class FenetrePrincipale(QMainWindow):
         self._planifier_sauvegarde()
 
     def telecharger_portraits(self) -> None:
-        """Manual download (button). Asks first only when automatic mode is off."""
+        """Manual check for new agents (button). Asks first only when automatic mode is off."""
         if self._telechargement is not None and self._telechargement.isRunning():
             return
         if not self.reglages.portraits_auto and DialoguePortraits(self).exec() != QDialog.Accepted:
@@ -613,55 +622,54 @@ class FenetrePrincipale(QMainWindow):
 
     def changer_portraits_auto(self, actif: bool) -> None:
         self._changer("portraits_auto", actif)
-        if actif and portraits.portraits_installes() == 0:
+        if actif and not self.reglages.portraits_maj:
             self._lancer_telechargement(silencieux=False)
 
     def _lancer_telechargement(self, silencieux: bool) -> None:
         if self._telechargement is not None and self._telechargement.isRunning():
             return
         self._telechargement_silencieux = silencieux
-        self._portraits_avant = portraits.portraits_installes()
         if not silencieux:
             self.bandeau_portraits.show()
             self.btn_portraits.hide()
-            self.lbl_portraits.setText("Installing agent portraits…")
+            self.lbl_portraits.setText("Checking for new agents…")
         self._telechargement = TelechargementPortraits({a.cle for a in self.agents}, self)
         if not silencieux:
             self._telechargement.progression.connect(
-                lambda i, n, nom: self.lbl_portraits.setText(f"Installing agent portraits — {i}/{n}")
+                lambda i, n, nom: self.lbl_portraits.setText(f"Checking for new agents — {i}/{n}")
             )
         self._telechargement.fini.connect(self._portraits_termines)
         self._telechargement.start()
 
     def _portraits_termines(self, resultat, erreur: str) -> None:
         silencieux = self._telechargement_silencieux
-        if resultat is None or resultat.telecharges == 0:
-            if silencieux and portraits.portraits_installes() > 0:
-                return  # refresh failed (offline?): keep the current portraits
+        if resultat is None or resultat.verifies == 0:
+            if silencieux:
+                return  # offline? the bundled agents are all there anyway
             self.btn_portraits.setText("Retry")
             self.btn_portraits.show()
             self.bandeau_portraits.show()
-            self.lbl_portraits.setText(
-                "Portraits not installed: couldn't reach valorant-api.com. The initials icons stay in place."
-            )
+            self.lbl_portraits.setText("Couldn't reach valorant-api.com to check for new agents.")
             return
         self.reglages.portraits_maj = date.today().isoformat()
         self._planifier_sauvegarde()
-        pixmap_agent.cache_clear()
-        self.liste.viewport().update()
-        self.apercu.update()
-        premiere_fois = self._portraits_avant == 0
+        if resultat.telecharges:
+            profils.vider_cache()
+            banniere.vider_cache()
+            pixmap_agent.cache_clear()
+            self.liste.viewport().update()
+            self.apercu.update()
         if resultat.nouveaux_agents:
             self.bandeau_portraits.show()
             self.btn_portraits.hide()
             self.lbl_portraits.setText(
                 f"New agents available at next launch: {', '.join(resultat.nouveaux_agents)}."
             )
+            if self.tray and self.reglages.notifications:
+                self.tray.showMessage(NOM_APP, f"New agents: {', '.join(resultat.nouveaux_agents)}.", icone_app(), 3000)
         elif not silencieux:
-            self.lbl_portraits.setText(f"{resultat.telecharges} portraits installed.")
+            self.lbl_portraits.setText("You already have every agent.")
             QTimer.singleShot(3500, self.bandeau_portraits.hide)
-        if premiere_fois and self.tray and self.reglages.notifications:
-            self.tray.showMessage(NOM_APP, "Agent portraits installed.", icone_app(), 3000)
 
     def _ouvrir_avance(self) -> None:
         if self._avance is None:
