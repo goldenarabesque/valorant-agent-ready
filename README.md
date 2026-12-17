@@ -4,10 +4,10 @@
 
 **[Download for Windows](https://github.com/goldenarabesque/valorant-agent-ready/releases/latest/download/VALORANT-Agent-Ready-Setup.exe)** · free · Windows 10 and 11 · [all versions](https://github.com/goldenarabesque/valorant-agent-ready/releases)
 
-<p>
+<p align="center">
+  <a href="https://github.com/goldenarabesque/valorant-agent-ready/releases/latest/download/VALORANT-Agent-Ready-Setup.exe"><img src="https://img.shields.io/badge/Download-2ea44f?style=flat-square" alt="Download for Windows"></a>
   <a href="https://github.com/goldenarabesque/valorant-agent-ready/releases/latest"><img src="https://img.shields.io/github/v/release/goldenarabesque/valorant-agent-ready?style=flat-square&labelColor=0f1923&color=ff4655" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-ff4655?style=flat-square&labelColor=0f1923" alt="Windows 10 and 11">
-  <a href="https://github.com/goldenarabesque/valorant-agent-ready/releases/latest/download/VALORANT-Agent-Ready-Setup.exe"><img src="https://img.shields.io/badge/Download-2ea44f?style=flat-square" alt="Download for Windows"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-ff4655?style=flat-square&labelColor=0f1923" alt="MIT License"></a>
 </p>
 
