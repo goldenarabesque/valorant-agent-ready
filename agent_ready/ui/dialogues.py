@@ -24,7 +24,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from .. import NOM_APP
+from .. import NOM_APP, __version__, mise_a_jour
 from ..config import MAX_EMPREINTES, dossier_config
 from ..detecteur import DOSSIER_DONNEES, SEUIL_CONFIRME, SEUIL_INCERTAIN, Analyse
 from . import theme
@@ -59,16 +59,19 @@ by default, <b>in the foreground</b>.</li>
 <h3 class="non">03 WHAT IT NEVER DOES</h3>
 <ul>
 <li><b>Save, send or share an image.</b> Each capture is analyzed in memory, then discarded.
-A network guard blocks every connection, except the check for new agents described below.</li>
+A network guard blocks every connection, except the two checks described below.</li>
 <li>Read or change game memory, inject code, or talk to Vanguard or the Riot Client's API.</li>
 <li>Click, press a key, accept a match or lock an agent: <b>you do everything yourself</b>.</li>
 <li>Store your Riot ID, your password or any account data.</li>
 </ul>
-<h3><span class="num">04 </span>ONLY NETWORK ACCESS: NEW AGENTS</h3>
+<h3><span class="num">04 </span>NETWORK ACCESS: NEW AGENTS AND UPDATES</h3>
 <p>Agent profiles and images are <b>included with the app</b>. On first launch, then at most once a week, it reads
-the <b>public agent list</b> from <b>valorant-api.com</b> and downloads only agents released after this version.
-Nothing about you is sent (no capture, no ID, no setting), and every other site stays blocked.
-You can turn it off: <i>Advanced tools &gt; Automatic check for new agents</i>.</p>
+the <b>public agent list</b> from <b>valorant-api.com</b> and downloads only agents released after this version.</p>
+<p>At launch, then every 12 hours, it asks <b>GitHub</b> for the latest release of the app. When there is one,
+the installed version downloads it, checks its SHA-256 against the one published with the release, and installs it
+while VALORANT isn't running.</p>
+<p>Nothing about you is sent (no capture, no ID, no setting), only the hosts needed are allowed during these
+requests, and every other site stays blocked. Both can be turned off in <i>Advanced tools</i>.</p>
 <h3 class="ok">05 WHAT IS STORED ON YOUR PC</h3>
 <p>In <code>%APPDATA%\\{NOM_APP}</code>: your favorite agent, your settings and, if you calibrate,
 256-bit fingerprints (a string of 0s and 1s, not an image), plus the images of any agent released after
@@ -142,7 +145,7 @@ def formater_analyse(a: Analyse, source: str = "") -> str:
 
 
 class DialoguePortraits(QDialog):
-    """Confirmation before the app's only network access."""
+    """Confirmation before the check for new agents (valorant-api.com)."""
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -166,7 +169,7 @@ class DialoguePortraits(QDialog):
             "(profile and images, under 2 MB per agent), into your settings folder."
             "<br><br>Nothing about you is sent: no screenshot, no ID, no setting. "
             "Only valorant-api.com and media.valorant-api.com are allowed during the download, "
-            "then the app goes fully offline again."
+            "and access closes again right after."
         )
         texte.setWordWrap(True)
         texte.setTextFormat(Qt.RichText)
@@ -321,13 +324,51 @@ class DialogueAvance(QDialog):
         b4.addWidget(LigneReglage(
             "Automatic check for new agents",
             "Agent profiles and images are included with the app. Once a week, checks valorant-api.com for "
-            "agents released since this version. The app's only network access; nothing about you is sent.",
+            "agents released since this version. Nothing about you is sent.",
             self._int_portraits,
         ))
         note = QLabel("Keyword and agent changes apply at the next launch.")
         note.setObjectName("faible")
         b4.addWidget(note)
         racine.addWidget(c4)
+
+        # ---- Updates
+        c5, b5 = carte("Updates", "05")
+        ligne_maj = QHBoxLayout()
+        verifier = BoutonTactique("Check for updates", "secondaire")
+        verifier.clicked.connect(lambda: self.f.verifier_maj(manuel=True))
+        ligne_maj.addWidget(verifier)
+        ligne_maj.addStretch(1)
+        installee = mise_a_jour.est_installee()
+        version = QLabel(f"Version {__version__}" + ("" if installee else "  ·  portable copy"))
+        version.setObjectName("faible")
+        ligne_maj.addWidget(version)
+        b5.addLayout(ligne_maj)
+        self._int_maj = Interrupteur(petit=True)
+        self._int_maj.definir(self.f.reglages.maj_verifier)
+        self._int_maj.toggled.connect(self.f.changer_maj_verifier)
+        b5.addWidget(LigneReglage(
+            "Check for updates automatically",
+            "At launch, then every 12 hours, asks GitHub for the latest release of the app. "
+            "Nothing about you is sent.",
+            self._int_maj,
+        ))
+        self._int_maj_auto = Interrupteur(petit=True)
+        self._int_maj_auto.definir(self.f.reglages.maj_auto)
+        self._int_maj_auto.toggled.connect(self.f.changer_maj_auto)
+        ligne_auto = LigneReglage(
+            "Install updates automatically",
+            "Downloads the new installer, checks its SHA-256 against the one published with the release, "
+            "then installs it and restarts the app, never while VALORANT is running. "
+            "Off: the app only tells you a new version is out."
+            if installee else
+            "Only for the installed version: this portable copy can't replace itself, "
+            "so it only tells you when a new version is out.",
+            self._int_maj_auto,
+        )
+        ligne_auto.setEnabled(installee)
+        b5.addWidget(ligne_auto)
+        racine.addWidget(c5)
 
         racine.addStretch(1)
         fermer = BoutonTactique("Close", "secondaire")

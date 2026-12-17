@@ -100,6 +100,8 @@ QToolTip {{ background: {NUIT_2}; color: {CREME}; border: 1px solid {TRAIT_FORT}
 #libelle {{ color: {CREME}; }}
 #aide {{ color: {GRIS}; font-size: 8.8pt; }}
 #faible {{ color: {GRIS_FAIBLE}; font-size: 8.3pt; }}
+QFrame#bandeauMaj {{ background: rgba(44,229,176,0.07); border: 1px solid rgba(44,229,176,0.32); border-radius: 12px; }}
+QFrame#bandeauMaj QLabel {{ background: transparent; border: none; }}
 #separateur {{ background: rgba(255,255,255,0.06); max-height: 1px; min-height: 1px; border: none; }}
 
 QLineEdit {{

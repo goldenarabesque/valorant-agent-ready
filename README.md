@@ -32,6 +32,7 @@
 - **Official agent art, built in**: every agent's icon, portrait and banner, in their official colors, ships with the app. Nothing to download, it works offline from the first launch.
 - **Agent profiles**: click the favorite agent card, or double-click an agent, to see their banner, description and abilities with their default keys (C, Q, E, X).
 - **New agents on their own**: once a week the app checks for agents released after your version and adds them with their profile. This can be turned off.
+- **Updates itself**: the installed version checks GitHub for new releases, downloads the installer, verifies its SHA-256 and installs it while VALORANT isn't running, then restarts. This can be turned off, or set to just let you know.
 - **Stays out of the way**: low CPU priority, sleeps during the match, lives next to the clock, and starts minimized if you want.
 - **Optional calibration**: teach it your agent select screen in one click. It stores a 256-bit fingerprint of the screen layout, never an image.
 - **Live diagnostics**: see the scores and the text it reads, or test it on one of your own screenshots.
@@ -48,7 +49,7 @@ VALORANT Agent Ready is a notification tool, nothing more:
 
 - Screen captures are analyzed **in memory on your PC** and discarded right away. Nothing is saved, uploaded or shared.
 - Nothing is captured while detection is off, while VALORANT is closed or minimized, or (by default) while it isn't the foreground window.
-- A **network guard** blocks every connection the app could make. The one exception is the weekly check for new agents on `valorant-api.com`, which sends nothing about you and can be turned off in *Advanced tools*.
+- A **network guard** blocks every connection the app could make, with two exceptions that send nothing about you and can each be turned off in *Advanced tools*: the weekly check for new agents on `valorant-api.com`, and the update check on GitHub (at launch, then every 12 hours). Only the hosts needed are allowed during these requests.
 - Riot IDs, passwords and account data are never read or stored.
 - Everything the app keeps lives in `%APPDATA%\VALORANT Agent Ready\`: your settings, optional calibration fingerprints, agents released after your version and the generated chime.
 
@@ -59,7 +60,9 @@ VALORANT Agent Ready is a notification tool, nothing more:
 | **[Installer](https://github.com/goldenarabesque/valorant-agent-ready/releases/latest/download/VALORANT-Agent-Ready-Setup.exe)** (recommended) | Installs for your Windows account only, no admin rights needed. Adds a Start menu shortcut (desktop shortcut optional) and an uninstaller in *Settings > Apps*. |
 | **[Portable version](https://github.com/goldenarabesque/valorant-agent-ready/releases/latest/download/VALORANT-Agent-Ready-Portable.zip)** | Unzip anywhere and run `VALORANT Agent Ready.exe`. Nothing is installed. |
 
-Both links always point to the [latest release](https://github.com/goldenarabesque/valorant-agent-ready/releases/latest). To update, install the new version over the old one: your settings are kept.
+Both links always point to the [latest release](https://github.com/goldenarabesque/valorant-agent-ready/releases/latest).
+
+**Updates.** From version 1.5.0, the installed app updates itself: it downloads the new installer from the release, checks it against the SHA-256 in `SHA256SUMS.txt`, installs it silently once VALORANT is closed, and restarts. Your settings are kept. Turn it off in *Advanced tools > Updates* if you'd rather update by hand. The portable version only tells you when a new version is out. If you have version 1.4.0 or older, install 1.5.0 by hand once.
 
 **Windows SmartScreen.** The app isn't code-signed, so the first time Windows may show *Windows protected your PC*. Click **More info**, then **Run anyway**.
 
@@ -108,11 +111,11 @@ Tests:
 .venv\Scripts\python -m tests.bout_en_bout
 ```
 
-`pytest` runs 31 tests: OCR on positive, negative and ambiguous synthetic screens, fingerprints, the state machine, settings, the network guard, the bundled agent profiles and images, and the check for new agents (against a local fake server). `tests.bout_en_bout` shows a sequence of test screens full screen for about 20 seconds and checks real capture, the *Match found* → *Agent select detected* sequence, the single alert and that no file is written.
+`pytest` runs 42 tests: OCR on positive, negative and ambiguous synthetic screens, fingerprints, the state machine, settings, the network guard, the bundled agent profiles and images, the check for new agents and the updater (both against a local fake server). `tests.bout_en_bout` shows a sequence of test screens full screen for about 20 seconds and checks real capture, the *Match found* → *Agent select detected* sequence, the single alert and that no file is written.
 
 ## Releasing
 
-Draft a new release on GitHub with a tag such as `v1.3.0` and publish it. `release.yml` runs the tests, builds the installer and the portable zip, and attaches them to the release with `SHA256SUMS.txt` and a build attestation. Every push to `main` runs the same build in `ci.yml` and keeps the files for 7 days under *Actions*, so you can test before releasing.
+Draft a new release on GitHub with a tag such as `v1.5.0` and publish it. `release.yml` runs the tests, builds the installer and the portable zip, and attaches them to the release with `SHA256SUMS.txt` and a build attestation. Every push to `main` runs the same build in `ci.yml` and keeps the files for 7 days under *Actions*, so you can test before releasing. Installed copies pick up a new release within 12 hours.
 
 ## Project layout
 
@@ -127,7 +130,8 @@ agent_ready/
   config.py         JSON settings
   agents.py         configurable agent list
   profils.py        agent profiles: description, abilities, official colors, images
-  portraits.py      weekly check for new agents (the only network access)
+  portraits.py      weekly check for new agents (network access, valorant-api.com)
+  mise_a_jour.py    updates from GitHub releases: check, download, SHA-256, silent install
   son.py            locally generated chime
   donnees/          agents.json, mots_cles.json, profils.json
     agents/<key>/   official icon, portrait, name artwork and ability icons

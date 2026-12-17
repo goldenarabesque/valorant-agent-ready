@@ -1,4 +1,4 @@
-"""Check for agents released after this version (the app's only network access).
+"""Check for agents released after this version (one of the two network accesses, with the update check).
 
 Every agent known when this version was built ships with the app: profile, icon, portrait,
 background and ability icons (see profils.py). On first launch, then at most once a week,

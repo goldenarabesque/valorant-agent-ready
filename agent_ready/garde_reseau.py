@@ -4,9 +4,9 @@ The app needs no network access to detect the screen. The guard is turned on
 at the very start: if a library still tried to connect (download, telemetry…),
 the attempt would fail. No image can leave the PC this way.
 
-Single exception: `autoriser(...)` opens access to a few named hosts for the
-duration of a download (public agent portraits). Every other host stays
-blocked, and access closes right after.
+Exceptions: `autoriser(...)` opens access to a few named hosts for the
+duration of a request (new agents on valorant-api.com, app updates on GitHub).
+Every other host stays blocked, and access closes right after.
 """
 
 from __future__ import annotations
