@@ -2,15 +2,16 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 
-from PySide6.QtCore import QSize, Qt, QThread, QTimer, Signal
-from PySide6.QtGui import QAction, QCloseEvent, QIcon
+from PySide6.QtCore import QSize, Qt, QThread, QTimer, QUrl, Signal
+from PySide6.QtGui import QAction, QCloseEvent, QDesktopServices, QIcon
 from PySide6.QtWidgets import (
     QApplication,
     QButtonGroup,
     QComboBox,
     QDialog,
+    QFrame,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -27,8 +28,9 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from .. import NOM_APP, __version__, portraits, profils
+from .. import NOM_APP, __version__, mise_a_jour, portraits, profils
 from ..agents import ROLES, ROLES_PLURIEL, Agent, trouver_agent
+from ..capture import trouver_fenetre_valorant
 from ..config import COINS, MAX_EMPREINTES, VEILLES, Reglages
 from ..detecteur import Regles
 from ..service import ServiceDetection
@@ -92,6 +94,36 @@ class TelechargementPortraits(QThread):
             self.fini.emit(None, f"{type(exc).__name__}: {exc}")
 
 
+class VerificationMaj(QThread):
+    """Asks GitHub for the latest release, on a separate thread."""
+
+    fini = Signal(object, str)  # Version or None, error message
+
+    def run(self) -> None:
+        try:
+            self.fini.emit(mise_a_jour.chercher(), "")
+        except Exception as exc:  # noqa: BLE001 - offline, GitHub down…
+            self.fini.emit(None, f"{type(exc).__name__}: {exc}")
+
+
+class TelechargementMaj(QThread):
+    """Downloads the new installer and checks its SHA-256, on a separate thread."""
+
+    progression = Signal(int, int)
+    fini = Signal(object, str)  # Path or None, error message
+
+    def __init__(self, version, parent=None) -> None:
+        super().__init__(parent)
+        self._version = version
+
+    def run(self) -> None:
+        try:
+            chemin = mise_a_jour.telecharger(self._version, progression=lambda r, t: self.progression.emit(r, t))
+            self.fini.emit(chemin, "")
+        except Exception as exc:  # noqa: BLE001 - readable message for the user
+            self.fini.emit(None, f"{type(exc).__name__}: {exc}")
+
+
 class FenetrePrincipale(QMainWindow):
     def __init__(self, reglages: Reglages, agents: list[Agent], regles: Regles) -> None:
         super().__init__()
@@ -105,6 +137,18 @@ class FenetrePrincipale(QMainWindow):
         self._statut = ("desactivee", "")
         self._telechargement: TelechargementPortraits | None = None
         self._telechargement_silencieux = False
+        self._verif_maj: VerificationMaj | None = None
+        self._verif_maj_manuelle = False
+        self._dl_maj: TelechargementMaj | None = None
+        self._maj_dispo: mise_a_jour.Version | None = None
+        self._installeur_pret = None
+        self._maj_signalee = ""
+        self._minuteur_maj = QTimer(self)
+        self._minuteur_maj.setInterval(30 * 60 * 1000)   # is a check due? (every 12 hours)
+        self._minuteur_maj.timeout.connect(self._verifier_maj_si_besoin)
+        self._attente_jeu = QTimer(self)
+        self._attente_jeu.setInterval(60 * 1000)         # downloaded update waiting for VALORANT to close
+        self._attente_jeu.timeout.connect(self._installer_si_possible)
 
         self._minuteur_sauvegarde = QTimer(self)
         self._minuteur_sauvegarde.setSingleShot(True)
@@ -156,10 +200,40 @@ class FenetrePrincipale(QMainWindow):
         badge = Balise("100% LOCAL", "NO CAPTURE EVER LEAVES YOUR PC")
         badge.setToolTip(
             "Captures are analyzed in memory and discarded; they never leave your PC.\n"
-            "Only network access: the weekly check for new agents (valorant-api.com), can be turned off."
+            "Network access: the weekly check for new agents (valorant-api.com) and the update check\n"
+            "(GitHub). Nothing about you is sent, and both can be turned off in Advanced tools."
         )
         entete.addWidget(badge, 0, Qt.AlignVCenter)
         boite.addLayout(entete)
+
+        # ---- update strip (hidden until there is something to say)
+        self.bandeau_maj = QFrame()
+        self.bandeau_maj.setObjectName("bandeauMaj")
+        ligne_maj = QHBoxLayout(self.bandeau_maj)
+        ligne_maj.setContentsMargins(14, 8, 10, 8)
+        ligne_maj.setSpacing(10)
+        self.led_maj = Led(6)
+        self.led_maj.definir(theme.VERT)
+        ligne_maj.addWidget(self.led_maj, 0, Qt.AlignVCenter)
+        self.lbl_maj = QLabel("")
+        self.lbl_maj.setWordWrap(True)
+        ligne_maj.addWidget(self.lbl_maj, 1)
+        self.btn_maj_notes = QPushButton("What's new")
+        self.btn_maj_notes.setObjectName("lien")
+        self.btn_maj_notes.setCursor(Qt.PointingHandCursor)
+        self.btn_maj_notes.clicked.connect(self._ouvrir_page_maj)
+        ligne_maj.addWidget(self.btn_maj_notes)
+        self.btn_maj = BoutonTactique("Update now", "primaire")
+        self.btn_maj.clicked.connect(self._mettre_a_jour_maintenant)
+        ligne_maj.addWidget(self.btn_maj)
+        self.btn_maj_fermer = QPushButton("✕")
+        self.btn_maj_fermer.setObjectName("lien")
+        self.btn_maj_fermer.setCursor(Qt.PointingHandCursor)
+        self.btn_maj_fermer.setToolTip("Hide")
+        self.btn_maj_fermer.clicked.connect(lambda: self.bandeau_maj.hide())
+        ligne_maj.addWidget(self.btn_maj_fermer)
+        self.bandeau_maj.setVisible(False)
+        boite.addWidget(self.bandeau_maj)
 
         corps = QHBoxLayout()
         corps.setSpacing(16)
@@ -485,6 +559,12 @@ class FenetrePrincipale(QMainWindow):
             self.show()
         self.liste.setFocus()
         QTimer.singleShot(1200, self._portraits_au_demarrage)
+        try:
+            mise_a_jour.nettoyer()
+        except OSError:
+            pass
+        QTimer.singleShot(8000, self._verifier_maj_si_besoin)
+        self._minuteur_maj.start()
 
     def _portraits_au_demarrage(self) -> None:
         installes = portraits.portraits_installes()
@@ -502,6 +582,8 @@ class FenetrePrincipale(QMainWindow):
     def quitter(self) -> None:
         self._quitter_demande = True
         self._minuteur_sauvegarde.stop()
+        self._minuteur_maj.stop()
+        self._attente_jeu.stop()
         self._enregistrer()
         self.service.arreter()
         self.fiche.close()
@@ -670,6 +752,145 @@ class FenetrePrincipale(QMainWindow):
         elif not silencieux:
             self.lbl_portraits.setText("You already have every agent.")
             QTimer.singleShot(3500, self.bandeau_portraits.hide)
+
+    # ================================================================ updates
+    def _verifier_maj_si_besoin(self) -> None:
+        if mise_a_jour.doit_verifier(self.reglages.maj_verifier, self.reglages.maj_derniere):
+            self.verifier_maj(manuel=False)
+        elif self._installeur_pret is not None:
+            self._installer_si_possible()
+
+    def verifier_maj(self, manuel: bool = True) -> None:
+        """Asks GitHub for the latest version (button in Advanced tools, or automatic)."""
+        if self._verif_maj is not None and self._verif_maj.isRunning():
+            return
+        self._verif_maj_manuelle = manuel
+        if manuel:
+            self._bandeau_maj("Checking for updates…", bouton=None)
+        self._verif_maj = VerificationMaj(self)
+        self._verif_maj.fini.connect(self._maj_verifiee)
+        self._verif_maj.start()
+
+    def _maj_verifiee(self, version, erreur: str) -> None:
+        manuel = self._verif_maj_manuelle
+        if erreur:
+            if manuel:
+                self._bandeau_maj("Couldn't reach GitHub to check for updates. Try again later.", bouton=None)
+            return
+        self.reglages.maj_derniere = datetime.now().isoformat(timespec="seconds")
+        self._planifier_sauvegarde()
+        if version is None:
+            if manuel:
+                self._bandeau_maj(f"You're up to date: version {__version__}.", bouton=None)
+                QTimer.singleShot(4000, self.bandeau_maj.hide)
+            return
+        self._maj_dispo = version
+        if mise_a_jour.est_installee() and self.reglages.maj_auto:
+            self._telecharger_maj(silencieux=not manuel)
+            return
+        if mise_a_jour.est_installee():
+            self._bandeau_maj(f"Version {version.version} is available.", bouton="Update now")
+        else:
+            self._bandeau_maj(
+                f"Version {version.version} is available. This portable copy can't update itself: "
+                "download the new version from GitHub.", bouton="Download")
+        self._signaler_maj(version, f"Version {version.version} is available.")
+
+    def _telecharger_maj(self, silencieux: bool) -> None:
+        if self._maj_dispo is None or (self._dl_maj is not None and self._dl_maj.isRunning()):
+            return
+        if not silencieux:
+            self._bandeau_maj(f"Downloading version {self._maj_dispo.version}…", bouton=None)
+        self._dl_maj = TelechargementMaj(self._maj_dispo, self)
+        if not silencieux:
+            self._dl_maj.progression.connect(self._progression_maj)
+        self._dl_maj.fini.connect(lambda chemin, erreur: self._maj_telechargee(chemin, erreur, silencieux))
+        self._dl_maj.start()
+
+    def _progression_maj(self, recu: int, total: int) -> None:
+        if total and self._maj_dispo is not None:
+            self.lbl_maj.setText(f"Downloading version {self._maj_dispo.version}… {100 * recu // total}%")
+
+    def _maj_telechargee(self, chemin, erreur: str, silencieux: bool) -> None:
+        v = self._maj_dispo
+        if chemin is None or v is None:
+            if not silencieux or "SHA-256" in erreur:
+                self._bandeau_maj(
+                    "The update couldn't be downloaded or didn't pass the SHA-256 check, so nothing was installed. "
+                    "It will be tried again later.", bouton=None)
+            return
+        self._installeur_pret = chemin
+        self._installer_si_possible(force=not silencieux)
+
+    def _jeu_occupe(self) -> bool:
+        """VALORANT is running, or agent select is in progress: never update at that moment."""
+        if self._statut[0] in ("match", "non_confirme", "selection"):
+            return True
+        try:
+            return trouver_fenetre_valorant() is not None
+        except Exception:  # noqa: BLE001 - when in doubt, wait
+            return True
+
+    def _installer_si_possible(self, force: bool = False) -> None:
+        if self._installeur_pret is None or self._maj_dispo is None:
+            self._attente_jeu.stop()
+            return
+        v = self._maj_dispo
+        if not force and self._jeu_occupe():
+            if not self._attente_jeu.isActive():
+                self._attente_jeu.start()
+                self._bandeau_maj(
+                    f"Version {v.version} is ready. It will install by itself once VALORANT is closed.",
+                    bouton="Install now")
+            return
+        self._attente_jeu.stop()
+        try:
+            mise_a_jour.lancer_installation(self._installeur_pret)
+        except OSError as exc:
+            self._bandeau_maj(f"Couldn't start the update: {exc}", bouton="Download")
+            return
+        self._bandeau_maj(f"Updating to version {v.version}. The app restarts in a few seconds…", bouton=None)
+        if self.tray:
+            self.tray.showMessage(NOM_APP, f"Updating to version {v.version}. The app restarts in a few seconds.",
+                                  icone_app(), 4000)
+        QTimer.singleShot(1500, self.quitter)
+
+    def _mettre_a_jour_maintenant(self) -> None:
+        v = self._maj_dispo
+        if v is None:
+            return
+        if not mise_a_jour.est_installee():
+            self._ouvrir_page_maj()
+            return
+        if self._installeur_pret is not None:
+            self._installer_si_possible(force=True)
+        else:
+            self._telecharger_maj(silencieux=False)
+
+    def _ouvrir_page_maj(self) -> None:
+        QDesktopServices.openUrl(QUrl(self._maj_dispo.page if self._maj_dispo else mise_a_jour.URL_PAGE))
+
+    def _bandeau_maj(self, texte: str, bouton: str | None) -> None:
+        self.lbl_maj.setText(texte)
+        self.btn_maj.setVisible(bouton is not None)
+        if bouton:
+            self.btn_maj.setText(bouton)
+        self.btn_maj_notes.setVisible(self._maj_dispo is not None)
+        self.bandeau_maj.show()
+
+    def _signaler_maj(self, v, message: str) -> None:
+        """Tray message, once per version and per session."""
+        if self.tray and self.reglages.notifications and self._maj_signalee != v.version:
+            self._maj_signalee = v.version
+            self.tray.showMessage(NOM_APP, message, icone_app(), 4000)
+
+    def changer_maj_verifier(self, actif: bool) -> None:
+        self._changer("maj_verifier", actif)
+        if actif:
+            self._verifier_maj_si_besoin()
+
+    def changer_maj_auto(self, actif: bool) -> None:
+        self._changer("maj_auto", actif)
 
     def _ouvrir_avance(self) -> None:
         if self._avance is None:

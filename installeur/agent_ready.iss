@@ -50,3 +50,11 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExe}"; Tasks: bureau
 
 [Run]
 Filename: "{app}\{#MyAppExe}"; Description: "{cm:LaunchProgram,{#MyAppName}}"; Flags: nowait postinstall skipifsilent
+; automatic update (silent install started by the app with /apresmaj=1): restart the app afterwards
+Filename: "{app}\{#MyAppExe}"; Flags: nowait; Check: ApresMiseAJour
+
+[Code]
+function ApresMiseAJour: Boolean;
+begin
+  Result := ExpandConstant('{param:apresmaj|0}') = '1';
+end;

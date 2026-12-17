@@ -11,6 +11,7 @@ import json
 import os
 import sys
 from dataclasses import asdict, dataclass, field, fields
+from datetime import datetime
 from pathlib import Path
 
 from . import NOM_APP
@@ -62,6 +63,11 @@ class Reglages:
     # Weekly check for agents released after this version (profiles and images are bundled)
     portraits_auto: bool = True
     portraits_maj: str = ""                 # date of the last successful download (YYYY-MM-DD)
+
+    # Updates from the project's GitHub releases (see mise_a_jour.py)
+    maj_verifier: bool = True               # check at launch, then every 12 hours
+    maj_auto: bool = True                   # installed version: download, check and install by itself
+    maj_derniere: str = ""                  # last successful check (ISO date and time)
 
     # Misc
     confidentialite_acceptee: bool = False
@@ -119,6 +125,11 @@ class Reglages:
         self.numero_ecran = max(1, min(int(self.numero_ecran), 8))
         if not (self.portraits_maj == "" or (len(self.portraits_maj) == 10 and self.portraits_maj[4] == "-")):
             self.portraits_maj = ""
+        if self.maj_derniere:
+            try:
+                datetime.fromisoformat(self.maj_derniere)
+            except ValueError:
+                self.maj_derniere = ""
         if not isinstance(self.agent_prefere, str) or not self.agent_prefere.strip():
             self.agent_prefere = "Jett"
         propres = _empreintes_vides()

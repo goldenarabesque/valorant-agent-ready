@@ -5,5 +5,5 @@ memory, injects nothing and sends no clicks or key presses: it only looks at
 the screen, locally, and lets you know.
 """
 
-__version__ = "1.3.0"
+__version__ = "1.5.0"
 NOM_APP = "VALORANT Agent Ready"
